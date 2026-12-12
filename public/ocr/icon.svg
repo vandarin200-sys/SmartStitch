@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#0F172A"/>
+  <rect x="44" y="44" width="424" height="424" rx="84" stroke="#1E293B" stroke-width="6"/>
+  <!-- Corner viewfinder brackets -->
+  <path d="M128 176V128H176" stroke="#14B8A6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M336 128H384V176" stroke="#14B8A6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M128 336V384H176" stroke="#14B8A6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M384 336V384H336" stroke="#14B8A6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Document text lines & scan beam -->
+  <rect x="176" y="192" width="160" height="22" rx="11" fill="#F8FAFC"/>
+  <rect x="176" y="245" width="116" height="22" rx="11" fill="#94A3B8"/>
+  <rect x="148" y="250" width="216" height="12" rx="6" fill="#14B8A6"/>
+  <rect x="176" y="298" width="140" height="22" rx="11" fill="#CBD5E1"/>
+</svg>

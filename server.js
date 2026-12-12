@@ -68,7 +68,15 @@ const MIME = {
   '.webp': 'image/webp',
   '.psd': 'image/vnd.adobe.photoshop',
   '.psb': 'application/octet-stream',
-  '.zip': 'application/zip'
+  '.zip': 'application/zip',
+  '.wasm': 'application/wasm',
+  '.webmanifest': 'application/manifest+json',
+  '.gz': 'application/gzip'
+};
+
+const TOOLS = {
+  smartstitch: { path: '/' },
+  ocr: { path: '/ocr/' }
 };
 
 function sendJson(res, status, payload) {
@@ -420,7 +428,10 @@ function serveStatic(req, res, urlPath) {
     return;
   }
 
-  const relative = decoded === '/' ? 'index.html' : decoded.replace(/^\/+/, '');
+  let relative = decoded === '/' ? 'index.html' : decoded.replace(/^\/+/, '');
+  // Direktori (mis. /ocr/ atau /ocr) disajikan dari index.html di dalamnya.
+  if (relative.endsWith('/')) relative += 'index.html';
+  else if (relative === 'ocr') relative = 'ocr/index.html';
   const file = path.resolve(ROOT, relative);
 
   if (!file.startsWith(ROOT + path.sep)) {
@@ -458,7 +469,7 @@ function createApp() {
         sendJson(res, 405, { error: 'Gunakan GET untuk /api/config.' });
         return;
       }
-      sendJson(res, 200, { files: { max: MAX_FILES }, zipName: { maxLength: 60 }, sliceStart: { maxLength: 9, max: 999999999 } });
+      sendJson(res, 200, { files: { max: MAX_FILES }, zipName: { maxLength: 60 }, sliceStart: { maxLength: 9, max: 999999999 }, tools: TOOLS, ocr: { path: TOOLS.ocr.path } });
       return;
     }
 
@@ -505,6 +516,7 @@ function createApp() {
 
 module.exports = {
   MAX_FILES,
+  TOOLS,
   createApp,
   handlePresign,
   handleProcess,

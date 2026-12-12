@@ -1,0 +1,6 @@
+{
+  "name": "VAN OCR – Image to Text Extractor",
+  "description": "Offline-first local Optical Character Recognition workspace powered by Tesseract.js and Canvas image preprocessing with zero server uploads.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,4 +1,6 @@
 node_modules/
+ocr/node_modules/
+ocr/dist/
 .env
 .env.*
 !.env.example

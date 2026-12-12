@@ -2,10 +2,11 @@
   "name": "smartstitch-web",
   "version": "2.0.0",
   "private": true,
-  "description": "Server-side SmartStitch processor with temporary Cloudflare R2 storage",
+  "description": "SmartStitch Web (gabung/potong/resize gambar via server + Cloudflare R2) dengan tab OCR VAN-OCR (Tesseract.js lokal di browser)",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
+    "build:ocr": "npm --prefix ocr install --legacy-peer-deps --no-audit --no-fund && npm --prefix ocr run build",
     "test": "node --test"
   },
   "engines": {
