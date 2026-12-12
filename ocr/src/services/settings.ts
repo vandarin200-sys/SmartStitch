@@ -34,16 +34,16 @@ export interface PsmOption {
 }
 
 export const PSM_OPTIONS: PsmOption[] = [
-  {value: '3', label: 'Auto (Default)', description: 'Fully automatic page segmentation without OSD. On the server, CJK manga/manhwa languages auto-switch to Sparse (11) / Vertical (5).'},
+  {value: '3', label: 'Auto (Default)', description: 'Fully automatic page segmentation without OSD. Best for regular documents; for manga/manhwa pages prefer Sparse Text or Vertical Block below.'},
   {value: '1', label: 'Auto with OSD', description: 'Automatic page segmentation with orientation & script detection'},
   {value: '4', label: 'Single Column', description: 'Assume a single column of text of variable sizes'},
   {value: '6', label: 'Single Block', description: 'Assume a single uniform block of text'},
   {value: '7', label: 'Single Line', description: 'Treat the image as a single text line'},
   {value: '8', label: 'Single Word', description: 'Treat the image as a single word'},
-  {value: '11', label: 'Sparse Text', description: 'Find as much text as possible in no particular order'},
+  {value: '11', label: 'Sparse Text', description: 'Find as much text as possible in no particular order — recommended for manga/manhwa speech bubbles scattered across the page'},
   {value: '12', label: 'Sparse Text + OSD', description: 'Sparse text with orientation and script detection'},
   {value: '13', label: 'Raw Line', description: 'Treat image as a single text line, bypassing hacks'},
-  {value: '5', label: 'Vertical Block', description: 'Assume a single uniform block of vertically aligned text'},
+  {value: '5', label: 'Vertical Block', description: 'Assume a single uniform block of vertically aligned text — for vertical Japanese manga (pair with Japanese Vertical language)'},
 ];
 
 export interface PreprocessingOptions {

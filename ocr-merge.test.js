@@ -124,13 +124,21 @@ test('lib/ocr: validasi bahasa, format, dan pemetaan hasil Tesseract', () => {
   assert.equal(ocr.normalizeOcrSettings({ language: 'ind', psm: '99', accuracy: 'high' }).psm, '3');
   assert.equal(ocr.normalizeOcrSettings({ language: 'ind', accuracy: 'high' }).dpi, '300');
 
-  // PSM otomatis khusus manga/manhwa: default '3' dialihkan untuk CJK,
-  // pilihan eksplisit selalu dihormati, bahasa lain tidak berubah.
-  assert.equal(ocr.normalizeOcrSettings({ language: 'jpn_vert' }).psm, '5');
-  assert.equal(ocr.normalizeOcrSettings({ language: 'kor' }).psm, '11');
-  assert.equal(ocr.normalizeOcrSettings({ language: 'jpn+eng' }).psm, '11');
-  assert.equal(ocr.normalizeOcrSettings({ language: 'kor', psm: '6' }).psm, '6');
+  // Paritas /ocr: PSM dari pengaturan dipakai apa adanya — server tidak
+  // mengarang override. Pengaturan manga yang benar (jpn_vert+5, kor+11)
+  // dikirim klien dan berlaku sama di server.
+  assert.equal(ocr.normalizeOcrSettings({ language: 'jpn_vert' }).psm, '3');
+  assert.equal(ocr.normalizeOcrSettings({ language: 'jpn_vert', psm: '5' }).psm, '5');
+  assert.equal(ocr.normalizeOcrSettings({ language: 'kor', psm: '11' }).psm, '11');
+  assert.equal(ocr.normalizeOcrSettings({ language: 'kor' }).psm, '3');
   assert.equal(ocr.normalizeOcrSettings({ language: 'eng' }).psm, '3');
+  // preserve_interword_spaces mengikuti rumus lokal runOcrLocal persis.
+  assert.equal(ocr.normalizeOcrSettings({}).preserveSpaces, '1');
+  assert.equal(ocr.normalizeOcrSettings({ centeredTextOptimization: true }).preserveSpaces, '0');
+  assert.equal(ocr.normalizeOcrSettings({ textAlignment: 'center' }).preserveSpaces, '0');
+  assert.equal(ocr.normalizeOcrSettings({ preserveInterwordSpaces: false }).preserveSpaces, '0');
+  assert.equal(ocr.normalizeOcrSettings({ preserveInterwordSpaces: 'false' }).preserveSpaces, '0');
+  assert.equal(ocr.normalizeOcrSettings({ preserveInterwordSpaces: true }).preserveSpaces, '1');
   assert.equal(ocr.normalizeOcrSettings({}).autoTileTallStrips, true);
   assert.equal(ocr.normalizeOcrSettings({ autoTileTallStrips: 'false' }).autoTileTallStrips, false);
   assert.equal(ocr.isTallStrip(700, 3600), true);
@@ -282,10 +290,40 @@ test('OCR serverless strip manhwa tinggi: tiling + dedupe (gated OCR_SERVER_TEST
   assert.ok(result.blocks.every((b) => b.paragraphs[0].lines[0].bbox));
 });
 
+test('paritas /ocr: hasil mentah server identik dengan parameter lokal (gated OCR_SERVER_TEST=1)', { skip: !process.env.OCR_SERVER_TEST }, async () => {
+  const sharp = require('sharp');
+  const { createWorker, OEM } = require('tesseract.js');
+  const ocr = require('./lib/ocr');
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300"><rect width="900" height="300" fill="white"/>' +
+    '<text x="40" y="110" font-family="Arial" font-size="44" fill="black">PARITY CHECK LINE ONE</text>' +
+    '<text x="40" y="200" font-family="Arial" font-size="44" fill="black">PARITY CHECK LINE TWO</text></svg>';
+  const png = await sharp(Buffer.from(svg)).png().toBuffer();
+  const settings = { language: 'eng', psm: '3', accuracy: 'balanced', whitelist: '', blacklist: '', preserveInterwordSpaces: true, centeredTextOptimization: true, textAlignment: 'auto' };
+
+  // Cara /ocr lokal menjalankan Tesseract (worker + setParameters yang sama):
+  const langDir = ocr.resolveBundledLangDir();
+  const worker = await createWorker('eng', OEM.LSTM_ONLY, { langPath: langDir, gzip: true, cacheMethod: 'none' });
+  await worker.setParameters({
+    tessedit_pageseg_mode: settings.psm,
+    tessedit_char_whitelist: '',
+    tessedit_char_blacklist: '',
+    preserve_interword_spaces: '0', // centeredTextOptimization=true pada lokal
+    user_defined_dpi: '220'
+  });
+  const local = await worker.recognize(png, {}, { text: true, blocks: true });
+  await worker.terminate();
+
+  const viaServer = await ocr.runOcrOnBuffer(png, settings, 'parity.png');
+  assert.equal(viaServer.text, local.data.text);
+  assert.equal(viaServer.confidence, Math.round(local.data.confidence));
+});
+
 test('klien memakai analisis layout lokal pada blok server (bukan gabung baris polos)', () => {
   const engine = fs.readFileSync(path.join(ROOT, 'ocr/src/services/ocrEngine.ts'), 'utf8');
   assert.match(engine, /analyzeCenteredLayoutAndFormat\(\s*item\.blocks/);
   assert.match(engine, /autoTileTallStrips: settings\.autoTileTallStrips/);
+  assert.match(engine, /preserveInterwordSpaces: settings\.preserveInterwordSpaces/);
+  assert.match(engine, /centeredTextOptimization: settings\.centeredTextOptimization/);
   assert.match(engine, /sliceTallCanvasWithOffsets\(imageSource, 1600, 320\)/);
   assert.match(engine, /mergeSliceTexts\(/);
 });

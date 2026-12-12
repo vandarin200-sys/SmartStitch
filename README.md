@@ -38,12 +38,15 @@ Mengikuti pola SmartStitch persis:
 4. Bila presign gagal (mis. R2 belum dikonfigurasi / 503), klien otomatis memakai jalur multipart
    langsung ke `/api/ocr-process`; bila server tetap tidak terjangkau, klien jatuh ke mesin lokal.
 
-Khusus manga/manhwa: server kini mengembalikan blok terstruktur
-(`blocks[].paragraphs[].lines[]` + bbox) yang dianalisis ulang oleh logika layout lokal
-(pengelompokan gelembung, urutan baca termasuk kolom vertikal/kanan-ke-kiri Jepang,
-perataan tengah), PSM otomatis untuk CJK (vertikal→5, Jepang/Korea/Tiong→sparse 11 bila
-pemakai membiarkan Auto), dan strip tinggi dimotong per tile 1600px di gutter antar-gelembung
+Khusus manga/manhwa: server mengikuti persis pipeline `/ocr` lokal — parameter worker yang
+sama (PSM, dpi, whitelist/blacklist, `preserve_interword_spaces` dengan rumus lokal),
+blok terstruktur (`blocks[].paragraphs[].lines[]` + bbox) yang dianalisis ulang oleh logika
+layout lokal (pengelompokan gelembung, urutan baca termasuk kolom vertikal/kanan-ke-kiri
+Jepang, perataan tengah), dan strip tinggi dimotong per tile 1600px di gutter antar-gelembung
 (dedupe zona overlap) baik di server (`autoTileTallStrips`) maupun di klien sebelum unggah.
+Server tidak mengarang override apa pun: pengaturan manga yang benar di `/ocr`
+(`jpn_vert` + Vertical Block/5 untuk vertikal Jepang, Sparse Text/11 untuk gelembung manhwa)
+berlaku sama di mode serverless.
 
 Data bahasa `eng`/`ind` dibundel dari `public/ocr/vendor/tesseract/lang-data`
 (di-include ke function lewat `includeFiles` di `vercel.json`; bahasa lain diambil dari CDN jsDelivr

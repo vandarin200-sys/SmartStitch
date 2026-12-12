@@ -1185,6 +1185,10 @@ async function runServerOcrMain(
     whitelist: settings.whitelist,
     blacklist: settings.blacklist,
     autoTileTallStrips: settings.autoTileTallStrips,
+    // Sama persis dengan yang dibaca runOcrLocal untuk preserve_interword_spaces.
+    preserveInterwordSpaces: settings.preserveInterwordSpaces,
+    centeredTextOptimization: settings.centeredTextOptimization,
+    textAlignment: settings.textAlignment,
   };
 
   let jobId: string | null = null;
@@ -1252,6 +1256,9 @@ async function runServerOcrMain(
     form.append('whitelist', payloadSettings.whitelist);
     form.append('blacklist', payloadSettings.blacklist);
     form.append('autoTileTallStrips', String(payloadSettings.autoTileTallStrips));
+    form.append('preserveInterwordSpaces', String(payloadSettings.preserveInterwordSpaces));
+    form.append('centeredTextOptimization', String(payloadSettings.centeredTextOptimization));
+    form.append('textAlignment', payloadSettings.textAlignment);
     const data = await fetchServerJson(serverApiUrl('/api/ocr-process'), {
       method: 'POST',
       body: form,
