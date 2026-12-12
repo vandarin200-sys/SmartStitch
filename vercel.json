@@ -9,6 +9,17 @@
     },
     "api/upload-cleanup.js": {
       "maxDuration": 30
+    },
+    "api/ocr.js": {
+      "maxDuration": 60,
+      "includeFiles": "public/ocr/vendor/tesseract/lang-data/**"
+    },
+    "api/ocr-process.js": {
+      "maxDuration": 300,
+      "includeFiles": "public/ocr/vendor/tesseract/lang-data/**"
+    },
+    "api/ocr-presign.js": {
+      "maxDuration": 30
     }
   },
   "rewrites": [

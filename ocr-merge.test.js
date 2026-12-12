@@ -18,6 +18,10 @@ test.before(async () => {
 });
 
 test.after(async () => {
+  try {
+    const { shutdownOcrWorkers } = require('./lib/ocr');
+    await shutdownOcrWorkers();
+  } catch (err) { /* engine belum pernah dipakai */ }
   if (!server) return;
   await new Promise((resolve) => server.close(resolve));
   server = null;
@@ -107,4 +111,116 @@ test('source VAN-OCR dan hasil build lengkap di repo', () => {
   const viteConfig = fs.readFileSync(path.join(ROOT, 'ocr/vite.config.ts'), 'utf8');
   assert.match(viteConfig, /base: '\/ocr\/'/);
   assert.match(viteConfig, /outDir: '\.\.\/public\/ocr'/);
+});
+
+test('lib/ocr: validasi bahasa, format, dan pemetaan hasil Tesseract', () => {
+  const ocr = require('./lib/ocr');
+  assert.equal(ocr.isSupportedOcrInput('foto.JPG'), true);
+  assert.equal(ocr.isSupportedOcrInput('foto.bmp'), true);
+  assert.equal(ocr.isSupportedOcrInput('arsip.psd'), false);
+  assert.equal(ocr.normalizeLanguageSpec('eng+ind'), 'eng+ind');
+  assert.throws(() => ocr.normalizeLanguageSpec('eng+zzz'), /Bahasa OCR tidak didukung/);
+  assert.throws(() => ocr.normalizeLanguageSpec(''), /belum dipilih/);
+  assert.equal(ocr.normalizeOcrSettings({ language: 'ind', psm: '99', accuracy: 'high' }).psm, '3');
+  assert.equal(ocr.normalizeOcrSettings({ language: 'ind', accuracy: 'high' }).dpi, '300');
+
+  const mapped = ocr.mapTesseractData({
+    text: 'HALO DUNIA\nBARIS KEDUA\n',
+    confidence: 92.4,
+    blocks: [{
+      paragraphs: [{
+        lines: [
+          { text: 'HALO DUNIA\n', confidence: 95, bbox: { x0: 1, y0: 2, x1: 100, y1: 20 } },
+          { text: 'BARIS KEDUA\n', confidence: 89, bbox: { x0: 1, y0: 30, x1: 90, y1: 48 } }
+        ]
+      }]
+    }]
+  }, 123);
+  assert.equal(mapped.confidence, 92);
+  assert.equal(mapped.lineCount, 2);
+  assert.equal(mapped.wordCount, 4);
+  assert.equal(mapped.lines[1].bbox.y0, 30);
+});
+
+test('endpoint OCR serverless terdaftar di config dan permukaan API', async () => {
+  const { text } = await get('/api/config');
+  const config = JSON.parse(text);
+  assert.equal(config.ocr.engine, 'serverless');
+  assert.equal(config.ocr.presign, '/api/ocr-presign');
+  assert.equal(config.ocr.process, '/api/ocr-process');
+  assert.ok(config.ocr.languages.includes('ind'));
+  assert.deepEqual(config.ocr.bundledLanguages, ['eng', 'ind']);
+  assert.ok(config.ocr.maxFiles >= 1);
+
+  for (const file of ['api/ocr.js', 'api/ocr-presign.js', 'api/ocr-process.js', 'lib/ocr.js']) {
+    assert.ok(fs.existsSync(path.join(ROOT, file)), file);
+  }
+  const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
+  assert.equal(vercel.functions['api/ocr-process.js'].maxDuration, 300);
+  assert.match(vercel.functions['api/ocr-process.js'].includeFiles, /lang-data/);
+});
+
+test('POST /api/ocr tanpa berkas dan bahasa invalid ditolak 400', async () => {
+  const form = new FormData();
+  form.append('language', 'eng');
+  let res = await fetch(baseUrl + '/api/ocr', { method: 'POST', body: form });
+  assert.equal(res.status, 400);
+  assert.match(await res.text(), /Tidak ada gambar/);
+
+  const sharp = require('sharp');
+  const png = await sharp({
+    create: { width: 20, height: 20, channels: 4, background: { r: 255, g: 255, b: 255, alpha: 1 } }
+  }).png().toBuffer();
+  const badLang = new FormData();
+  badLang.append('files', new Blob([png], { type: 'image/png' }), 'a.png');
+  badLang.append('language', 'zzz');
+  res = await fetch(baseUrl + '/api/ocr', { method: 'POST', body: badLang });
+  assert.equal(res.status, 400);
+  assert.match(await res.text(), /Bahasa OCR tidak didukung/);
+});
+
+test('POST /api/ocr-presign menolak format non-OCR atau 503 bila R2 mati', async () => {
+  const res = await fetch(baseUrl + '/api/ocr-presign', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ files: [{ name: 'arsip.psd', size: 100, relativePath: 'arsip.psd' }] })
+  });
+  const body = await res.text();
+  if (res.status === 503) {
+    assert.match(body, /R2 belum dikonfigurasi/);
+  } else {
+    assert.equal(res.status, 400);
+    assert.match(body, /Format tidak didukung/);
+  }
+});
+
+test('bundle VAN-OCR memakai alur serverless sebagai default', () => {
+  const assetsDir = path.join(ROOT, 'public', 'ocr', 'assets');
+  const js = fs.readdirSync(assetsDir)
+    .filter((f) => f.endsWith('.js'))
+    .map((f) => fs.readFileSync(path.join(assetsDir, f), 'utf8'))
+    .join('\n');
+  for (const needle of ['/api/ocr-presign', '/api/ocr-process', '/api/upload-cleanup', 'Server OCR tidak terjangkau']) {
+    assert.ok(js.includes(needle), 'bundle memuat ' + needle);
+  }
+  const settings = fs.readFileSync(path.join(ROOT, 'ocr/src/services/settings.ts'), 'utf8');
+  assert.match(settings, /engine: 'server'/);
+});
+
+test('OCR serverless nyata membaca teks (gated OCR_SERVER_TEST=1)', { skip: !process.env.OCR_SERVER_TEST }, async () => {
+  const sharp = require('sharp');
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="700" height="160">' +
+    '<rect width="700" height="160" fill="white"/>' +
+    '<text x="30" y="95" font-family="Arial" font-size="52" fill="black">HELLO OCR</text></svg>';
+  const png = await sharp(Buffer.from(svg)).png().toBuffer();
+  const form = new FormData();
+  form.append('files', new Blob([png], { type: 'image/png' }), 'hello.png');
+  form.append('language', 'eng');
+  const res = await fetch(baseUrl + '/api/ocr', { method: 'POST', body: form });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.engine, 'serverless');
+  assert.equal(body.results[0].status, 'done');
+  assert.match(body.results[0].text, /HELLO/);
+  assert.ok(body.results[0].lines.length >= 1);
 });

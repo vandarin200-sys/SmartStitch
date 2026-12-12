@@ -115,7 +115,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         <div className="max-w-2xl">
           <p className="text-xs font-medium text-teal-700 dark:text-teal-400">
-            Local Browser Engine · Zero Server Uploads · Offline Ready
+            Serverless OCR Engine · Local Fallback · Offline Ready
           </p>
           <h2 className="mt-2.5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 text-balance">
             Extract clean text from documents, centered layouts, and manga

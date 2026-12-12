@@ -7,7 +7,16 @@
 > bawaan (worker, core WASM, data bahasa `eng`/`ind`) memakai `import.meta.env.BASE_URL`
 > lewat helper `appUrl()` di `src/services/ocrEngine.ts`. Tidak ada fitur yang dihapus.
 
-Offline-first Optical Character Recognition (OCR) web application running 100% locally in your browser with zero server uploads and zero AI APIs.
+Offline-first Optical Character Recognition (OCR) web application. Since the SmartStitch
+merge it has **two engines** (Settings → OCR Engine, default `server`):
+
+- **Serverless** — same flow as SmartStitch: `POST /api/ocr-presign` → direct upload to
+  Cloudflare R2 → `POST /api/ocr-process` (Vercel Function, Tesseract.js in Node, `lib/ocr.js`
+  in the repo root), temporary R2 objects deleted afterwards. Falls back to a direct
+  multipart request, then to the local engine when the server is unreachable.
+- **Local** — the original 100% in-browser Tesseract.js WASM engine, zero uploads, fully offline.
+
+Image preprocessing (Canvas) always runs locally before recognition in both modes.
 
 ## Core Technologies
 

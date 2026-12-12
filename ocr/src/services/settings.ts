@@ -71,6 +71,14 @@ export interface PreprocessingOptions {
 
 export type TranslationMode = 'auto' | 'libretranslate' | 'mymemory';
 
+/**
+ * Mesin OCR yang dipakai:
+ * - 'server': serverless SmartStitch (/api/ocr-presign → R2 → /api/ocr-process),
+ *   dengan fallback otomatis ke mesin lokal bila server tidak terjangkau.
+ * - 'local': Tesseract.js 100% di browser (offline), seperti VAN-OCR asli.
+ */
+export type OcrEngineMode = 'server' | 'local';
+
 export interface LibreTranslateSettings {
   mode: TranslationMode;
   url: string;
@@ -80,6 +88,7 @@ export interface LibreTranslateSettings {
 
 export interface OcrSettings {
   theme: ThemeMode;
+  engine: OcrEngineMode;
   language: string; // e.g. 'eng' or 'eng+ind'
   accuracy: OcrAccuracy;
   psm: string;
@@ -125,6 +134,7 @@ export const DEFAULT_LIBRETRANSLATE: LibreTranslateSettings = {
 
 export const DEFAULT_SETTINGS: OcrSettings = {
   theme: 'light',
+  engine: 'server',
   language: 'eng',
   accuracy: 'balanced',
   psm: '3',
@@ -158,6 +168,7 @@ export function loadSettings(): OcrSettings {
     return {
       ...DEFAULT_SETTINGS,
       ...parsed,
+      engine: parsed.engine === 'local' ? 'local' : 'server',
       preprocessing: {
         ...DEFAULT_PREPROCESSING,
         ...(parsed.preprocessing ?? {}),

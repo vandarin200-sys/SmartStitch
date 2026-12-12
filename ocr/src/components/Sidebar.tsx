@@ -153,7 +153,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         )}
 
         <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed px-1">
-          100% local browser processing. Images never leave your device.
+          Serverless OCR with automatic local fallback. Pick Local mode in Settings for fully offline processing.
         </p>
       </div>
 

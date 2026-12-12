@@ -20,7 +20,7 @@ export const AboutView: React.FC = () => {
               VAN OCR – Image to Text Extractor
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
-              A local-first optical character recognition studio powered by Tesseract.js WebAssembly and Canvas 2D image processing. Zero cloud AI APIs and zero external image uploads.
+              A local-first optical character recognition studio powered by Tesseract.js WebAssembly and Canvas 2D image processing. The default engine is serverless (SmartStitch&apos;s presigned R2 flow into a Vercel function) with automatic fallback to the 100% in-browser engine — switch anytime in Settings → OCR Engine. No cloud AI APIs in either mode.
             </p>
           </div>
         </div>
@@ -28,10 +28,10 @@ export const AboutView: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6 pt-4 border-t border-slate-100 dark:border-slate-800">
           <div>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Zero Upload Privacy
+              Privacy by Engine Choice
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
-              Images stay strictly inside your browser memory. Settings live in LocalStorage and extraction history stays in local IndexedDB.
+              In Local mode images never leave your browser. In Serverless mode the processed image is uploaded to temporary R2 storage, OCR runs on the server, and the temporary objects are deleted right after. Settings stay in LocalStorage and history in local IndexedDB either way.
             </p>
           </div>
 

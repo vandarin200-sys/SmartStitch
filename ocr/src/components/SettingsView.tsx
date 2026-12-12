@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {Check, Download, Languages, RotateCcw, Trash2} from 'lucide-react';
+import {Check, Download, HardDrive, Languages, RotateCcw, Server, Trash2} from 'lucide-react';
 import {
   fetchLibreTranslateLanguages,
   LIBRETRANSLATE_FALLBACK_LANGUAGES,
@@ -378,6 +378,69 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </span>
             </label>
           </div>
+        </div>
+      </section>
+
+      {/* OCR Engine: Serverless (SmartStitch) / Local browser */}
+      <section className="rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-6 space-y-5">
+        <div>
+          <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+            OCR Engine
+          </h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Serverless follows the SmartStitch flow: presigned upload to Cloudflare R2, then the
+            Vercel function <span className="font-mono">/api/ocr-process</span> runs Tesseract.
+            If the server is unreachable, VAN-OCR automatically falls back to the local engine.
+          </p>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className={`flex items-start gap-3 rounded-xl border px-4 py-3 cursor-pointer transition-colors ${
+            settings.engine === 'server'
+              ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/40'
+              : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+          }`}>
+            <input
+              type="radio"
+              name="ocr-engine"
+              checked={settings.engine === 'server'}
+              onChange={() => onUpdateSettings({engine: 'server'})}
+              className="mt-0.5 accent-teal-700"
+            />
+            <span>
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <Server className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                Serverless (recommended)
+              </span>
+              <span className="block text-xs text-slate-500 dark:text-slate-400 mt-1">
+                <span className="font-mono">/api/ocr-presign</span> → R2 → <span className="font-mono">/api/ocr-process</span> ·
+                best for large images and batch jobs; local fallback stays available offline.
+              </span>
+            </span>
+          </label>
+
+          <label className={`flex items-start gap-3 rounded-xl border px-4 py-3 cursor-pointer transition-colors ${
+            settings.engine === 'local'
+              ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/40'
+              : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+          }`}>
+            <input
+              type="radio"
+              name="ocr-engine"
+              checked={settings.engine === 'local'}
+              onChange={() => onUpdateSettings({engine: 'local'})}
+              className="mt-0.5 accent-teal-700"
+            />
+            <span>
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <HardDrive className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                Local (browser)
+              </span>
+              <span className="block text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Tesseract.js runs 100% in this browser with zero uploads — fully offline, slower on large images.
+              </span>
+            </span>
+          </label>
         </div>
       </section>
 

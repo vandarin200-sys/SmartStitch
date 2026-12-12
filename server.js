@@ -47,6 +47,14 @@ const {
   naturalCompare,
   isSupportedInput
 } = require('./lib/processor');
+const {
+  BUNDLED_LANGUAGES,
+  OCR_MAX_FILE_SIZE,
+  SUPPORTED_LANGUAGES,
+  isSupportedOcrInput,
+  normalizeOcrSettings,
+  runOcrOnBuffer
+} = require('./lib/ocr');
 const HOST = process.env.HOST || '127.0.0.1';
 const PORT = Number(process.env.PORT) || 3000;
 const ROOT = path.join(__dirname, 'public');
@@ -54,6 +62,7 @@ const ROOT = path.join(__dirname, 'public');
 const MAX_FILES = Number(process.env.MAX_FILES) || 200;
 const MAX_FILE_SIZE = Number(process.env.MAX_FILE_SIZE) || 25 * 1024 * 1024;
 const MAX_TOTAL_SIZE = Number(process.env.MAX_TOTAL_SIZE) || 500 * 1024 * 1024;
+const OCR_MAX_FILES = Number(process.env.OCR_MAX_FILES) || 50;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -76,7 +85,14 @@ const MIME = {
 
 const TOOLS = {
   smartstitch: { path: '/' },
-  ocr: { path: '/ocr/' }
+  ocr: {
+    path: '/ocr/',
+    engine: 'serverless',
+    presign: '/api/ocr-presign',
+    process: '/api/ocr-process',
+    languages: SUPPORTED_LANGUAGES,
+    bundledLanguages: BUNDLED_LANGUAGES
+  }
 };
 
 function sendJson(res, status, payload) {
@@ -94,6 +110,9 @@ function statusForError(err) {
   if (message.includes('R2 belum')) return 503;
   if (
     message.includes('Format tidak didukung') ||
+    message.includes('Bahasa OCR') ||
+    message.includes('batas OCR') ||
+    message.includes('Gagal memproses OCR') ||
     message.includes('Tidak ada gambar') ||
     message.includes('Ukuran') ||
     message.includes('Dimensi') ||
@@ -245,7 +264,12 @@ function normalizeUploadedInputs(payload) {
   });
 }
 
-async function handlePresign(req, res) {
+async function handlePresign(req, res, options) {
+  const opts = options || {};
+  const maxFiles = opts.maxFiles || MAX_FILES;
+  const maxFileSize = opts.maxFileSize || MAX_FILE_SIZE;
+  const supported = opts.isSupported || isSupportedInput;
+  const label = opts.label || '[presign]';
   try {
     if (!configured()) {
       sendJson(res, 503, { error: 'Cloudflare R2 belum dikonfigurasi.', missing: missingEnv() });
@@ -255,13 +279,13 @@ async function handlePresign(req, res) {
     const payload = await parseJsonBody(req);
     const raw = Array.isArray(payload.files) ? payload.files : [];
     if (!raw.length) throw new Error('Tidak ada gambar yang dikirim.');
-    if (raw.length > MAX_FILES) throw new Error('Terlalu banyak file gambar.');
+    if (raw.length > maxFiles) throw new Error('Terlalu banyak file gambar.');
 
     let total = 0;
     const files = raw.map((item) => {
       const name = path.basename(String(item.name || 'file'));
       const size = Math.trunc(Number(item.size));
-      if (!Number.isFinite(size) || size < 0 || size > MAX_FILE_SIZE) {
+      if (!Number.isFinite(size) || size < 0 || size > maxFileSize) {
         throw new Error('Ukuran file melebihi batas: ' + name);
       }
       total += size;
@@ -273,7 +297,7 @@ async function handlePresign(req, res) {
     });
     if (total > MAX_TOTAL_SIZE) throw new Error('Total ukuran gambar melebihi batas.');
 
-    const rejected = files.filter((item) => !isSupportedInput(item.name));
+    const rejected = files.filter((item) => !supported(item.name));
     if (rejected.length) {
       throw new Error('Format tidak didukung: ' + rejected.map((item) => item.name).join(', '));
     }
@@ -281,11 +305,20 @@ async function handlePresign(req, res) {
     const result = await createPresignedUpload(files);
     sendJson(res, 200, result);
   } catch (err) {
-    console.error('[presign] gagal: ' + (err && err.stack ? err.stack : err));
+    console.error(label + ' gagal: ' + (err && err.stack ? err.stack : err));
     if (!res.writableEnded && !res.destroyed) {
       sendJson(res, statusForError(err), { error: err && err.message ? err.message : String(err) });
     }
   }
+}
+
+async function handleOcrPresign(req, res) {
+  await handlePresign(req, res, {
+    maxFiles: OCR_MAX_FILES,
+    maxFileSize: OCR_MAX_FILE_SIZE,
+    isSupported: isSupportedOcrInput,
+    label: '[ocr-presign]'
+  });
 }
 
 async function handleUploadCleanup(req, res) {
@@ -302,6 +335,105 @@ async function handleUploadCleanup(req, res) {
     if (!res.writableEnded && !res.destroyed) {
       sendJson(res, statusForError(err), { error: err && err.message ? err.message : String(err) });
     }
+  }
+}
+
+async function handleOcrProcess(req, res) {
+  let session = null;
+  const started = Date.now();
+
+  try {
+    const contentType = String(req.headers['content-type'] || '');
+    const fromR2 = contentType.startsWith('application/json');
+    let settings;
+    let inputs = [];
+    let jobId = null;
+
+    if (fromR2) {
+      if (!configured()) {
+        sendJson(res, 503, {
+          error: 'Cloudflare R2 belum dikonfigurasi.',
+          missing: missingEnv()
+        });
+        return;
+      }
+      const payload = await parseJsonBody(req);
+      const uploaded = normalizeUploadedInputs(payload);
+      if (uploaded.length > OCR_MAX_FILES) {
+        throw new Error('Terlalu banyak file gambar untuk OCR (maksimal ' + OCR_MAX_FILES + ').');
+      }
+      jobId = String(payload.jobId);
+      settings = normalizeOcrSettings(payload.settings || payload.fields || payload);
+      session = createUploadSession(jobId, uploaded.map((item) => item.key));
+
+      for (const item of uploaded) {
+        const buffer = await getObjectBuffer(item.key);
+        inputs.push({ name: item.name, relativePath: item.relativePath, buffer });
+      }
+    } else {
+      const parsed = await parseMultipart(req);
+      settings = normalizeOcrSettings(parsed.fields);
+      inputs = parsed.files;
+      if (inputs.length > OCR_MAX_FILES) {
+        throw new Error('Terlalu banyak file gambar untuk OCR (maksimal ' + OCR_MAX_FILES + ').');
+      }
+    }
+
+    inputs = inputs.slice()
+      .sort((a, b) => naturalCompare(a.relativePath || a.name, b.relativePath || b.name));
+
+    if (!inputs.length) throw new Error('Tidak ada gambar yang dikirim.');
+
+    const results = [];
+    for (const input of inputs) {
+      try {
+        const result = await runOcrOnBuffer(input.buffer, settings, input.name);
+        results.push(Object.assign({
+          relativePath: input.relativePath || input.name,
+          status: 'done'
+        }, result));
+      } catch (err) {
+        console.error('[ocr-process] ' + input.name + ' gagal: ' + (err && err.message ? err.message : err));
+        results.push({
+          name: input.name,
+          relativePath: input.relativePath || input.name,
+          status: 'error',
+          error: err && err.message ? err.message : String(err)
+        });
+      }
+    }
+
+    let cleaned = { deleted: 0, failed: 0 };
+    if (session) {
+      cleaned = await session.cleanup();
+      session = null;
+    }
+
+    if (res.writableEnded || res.destroyed) return;
+
+    const succeeded = results.filter((item) => item.status === 'done').length;
+    sendJson(res, 200, {
+      jobId,
+      engine: 'serverless',
+      language: settings.language,
+      results,
+      stats: {
+        total: results.length,
+        succeeded,
+        failed: results.length - succeeded,
+        durationMs: Date.now() - started
+      },
+      r2: { deleted: cleaned.deleted, failed: cleaned.failed }
+    });
+  } catch (err) {
+    console.error('[ocr-process] gagal: ' + (err && err.stack ? err.stack : err));
+    if (session) {
+      try { await session.cleanup(); } catch (cleanupErr) { console.error('[r2] cleanup darurat OCR gagal: ' + cleanupErr.message); }
+    }
+    if (res.writableEnded || res.destroyed) return;
+    sendJson(res, statusForError(err), {
+      error: err && err.message ? err.message : String(err)
+    });
   }
 }
 
@@ -469,7 +601,7 @@ function createApp() {
         sendJson(res, 405, { error: 'Gunakan GET untuk /api/config.' });
         return;
       }
-      sendJson(res, 200, { files: { max: MAX_FILES }, zipName: { maxLength: 60 }, sliceStart: { maxLength: 9, max: 999999999 }, tools: TOOLS, ocr: { path: TOOLS.ocr.path } });
+      sendJson(res, 200, { files: { max: MAX_FILES }, zipName: { maxLength: 60 }, sliceStart: { maxLength: 9, max: 999999999 }, tools: TOOLS, ocr: Object.assign({}, TOOLS.ocr, { maxFiles: OCR_MAX_FILES, maxFileSize: OCR_MAX_FILE_SIZE }) });
       return;
     }
 
@@ -500,6 +632,24 @@ function createApp() {
       return;
     }
 
+    if (urlPath === '/api/ocr-presign') {
+      if (req.method !== 'POST') {
+        sendJson(res, 405, { error: 'Gunakan POST untuk /api/ocr-presign.' });
+        return;
+      }
+      handleOcrPresign(req, res);
+      return;
+    }
+
+    if (urlPath === '/api/ocr-process' || urlPath === '/api/ocr') {
+      if (req.method !== 'POST') {
+        sendJson(res, 405, { error: 'Gunakan POST untuk ' + urlPath + '.' });
+        return;
+      }
+      handleOcrProcess(req, res);
+      return;
+    }
+
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       sendJson(res, 405, { error: 'Method tidak diizinkan.' });
       return;
@@ -516,9 +666,12 @@ function createApp() {
 
 module.exports = {
   MAX_FILES,
+  OCR_MAX_FILES,
   TOOLS,
   createApp,
   handlePresign,
+  handleOcrPresign,
+  handleOcrProcess,
   handleProcess,
   handleUploadCleanup,
   parseMultipart,

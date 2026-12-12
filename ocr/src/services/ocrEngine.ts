@@ -981,11 +981,298 @@ export function computeTextMetrics(text: string): {
   return {charCount, wordCount, lineCount};
 }
 
+/* ------------------------------------------------------------------ */
+/* Mesin OCR serverless (SmartStitch): presign R2 → /api/ocr-process,  */
+/* dengan fallback multipart langsung. Kegagalan "tidak terjangkau"   */
+/* ditandai ServerUnreachableError agar pemanggil bisa jatuh ke lokal */
+/* ------------------------------------------------------------------ */
+
+class ServerUnreachableError extends Error {
+  fallbackToLocal = true;
+  constructor(message: string) {
+    super(message);
+    this.name = 'ServerUnreachableError';
+  }
+}
+
+interface ServerOcrLine {
+  text: string;
+  confidence: number;
+  bbox: OcrBubbleLineBox;
+}
+
+interface ServerOcrResultItem {
+  name?: string;
+  status?: string;
+  error?: string;
+  text?: string;
+  confidence?: number;
+  durationMs?: number;
+  charCount?: number;
+  wordCount?: number;
+  lineCount?: number;
+  language?: string;
+  width?: number;
+  height?: number;
+  lines?: ServerOcrLine[];
+}
+
+interface ServerOcrResponse {
+  language?: string;
+  results?: ServerOcrResultItem[];
+}
+
+function serverApiUrl(pathname: string): string {
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  return `${origin}${pathname}`;
+}
+
+async function fetchServerJson(url: string, init?: RequestInit): Promise<ServerOcrResponse & Record<string, unknown>> {
+  let res: Response;
+  try {
+    res = await fetch(url, init);
+  } catch (err) {
+    if ((err as Error)?.name === 'AbortError') throw err;
+    throw new ServerUnreachableError('Server OCR tidak terjangkau.');
+  }
+  const text = await res.text();
+  let data: Record<string, unknown> | null = null;
+  try {
+    data = text ? (JSON.parse(text) as Record<string, unknown>) : null;
+  } catch {
+    data = null;
+  }
+  if (!res.ok) {
+    const message = typeof data?.error === 'string' ? data.error : `Permintaan OCR gagal (${res.status}).`;
+    if (res.status === 404 || res.status === 503) {
+      throw new ServerUnreachableError(message);
+    }
+    throw new Error(message);
+  }
+  return (data || {}) as ServerOcrResponse & Record<string, unknown>;
+}
+
+async function imageSourceToBlob(
+  source: HTMLCanvasElement | string | Blob,
+): Promise<{blob: Blob; name: string}> {
+  if (source instanceof Blob) {
+    return {blob: source, name: (source as File).name || 'image.png'};
+  }
+  if (source instanceof HTMLCanvasElement) {
+    const blob = await new Promise<Blob | null>((resolve) => {
+      source.toBlob(resolve, 'image/png');
+    });
+    if (!blob) throw new Error('Gagal menyiapkan gambar untuk server OCR.');
+    return {blob, name: 'image.png'};
+  }
+  const res = await fetch(source);
+  const blob = await res.blob();
+  return {blob, name: 'image.png'};
+}
+
+function mapServerOcrResult(
+  data: ServerOcrResponse,
+  settings: OcrSettings,
+  startTime: number,
+): OcrResult {
+  const item = Array.isArray(data?.results) ? data.results[0] : undefined;
+  if (!item) {
+    throw new ServerUnreachableError('Respons server OCR kosong.');
+  }
+  if (item.status === 'error' || item.error) {
+    throw new Error(item.error || 'Server OCR gagal memproses gambar.');
+  }
+
+  const language = item.language || data.language || settings.language;
+  const lines = Array.isArray(item.lines) ? item.lines : [];
+  const rawText = lines.length
+    ? lines.map((line) => line.text).join('\n')
+    : item.text || '';
+  const text = cleanComicOcrText(rawText, language, settings.comicCleanup);
+
+  const regions: OcrBubbleRegion[] = lines.map((line, index) => ({
+    id: `server-line-${index}`,
+    x0: line.bbox.x0,
+    y0: line.bbox.y0,
+    x1: line.bbox.x1,
+    y1: line.bbox.y1,
+    lineBoxes: [line.bbox],
+    text: cleanComicOcrText(line.text, language, settings.comicCleanup),
+  }));
+
+  let detectedAlignment: DetectedTextAlignment = 'left';
+  const imageWidth = item.width || 0;
+  if (imageWidth > 0 && lines.length >= 2) {
+    const centered = lines.filter((line) => {
+      const midX = (line.bbox.x0 + line.bbox.x1) / 2;
+      return (
+        Math.abs(midX - imageWidth / 2) <= imageWidth * 0.1 &&
+        line.bbox.x0 >= imageWidth * 0.08 &&
+        imageWidth - line.bbox.x1 >= imageWidth * 0.08
+      );
+    });
+    if (centered.length >= Math.ceil(lines.length * 0.6)) {
+      detectedAlignment = 'center';
+    }
+  }
+
+  const trimmed = text.trim();
+  return {
+    text,
+    confidence: Math.round(Number(item.confidence) || 0),
+    durationMs: Math.round(Number(item.durationMs) || performance.now() - startTime),
+    charCount: typeof item.charCount === 'number' ? item.charCount : text.length,
+    wordCount: typeof item.wordCount === 'number' ? item.wordCount : (trimmed ? trimmed.split(/\s+/).length : 0),
+    lineCount: typeof item.lineCount === 'number' ? item.lineCount : (trimmed ? text.split('\n').length : 0),
+    language,
+    detectedAlignment,
+    regions,
+  };
+}
+
+async function runServerOcrMain(
+  imageSource: HTMLCanvasElement | string | Blob,
+  settings: OcrSettings,
+  onProgress: ((update: OcrProgressUpdate) => void) | undefined,
+  signal: AbortSignal,
+): Promise<OcrResult> {
+  const startTime = performance.now();
+  const {blob, name} = await imageSourceToBlob(imageSource);
+  const payloadSettings = {
+    language: settings.language,
+    psm: settings.psm,
+    accuracy: settings.accuracy,
+    whitelist: settings.whitelist,
+    blacklist: settings.blacklist,
+  };
+
+  let jobId: string | null = null;
+  try {
+    // Jalur utama: presign R2 persis SmartStitch (upload langsung browser→R2).
+    let presignData: Record<string, unknown> | null = null;
+    try {
+      onProgress?.({status: 'Meminta izin unggah ke server OCR…', progress: 8});
+      presignData = await fetchServerJson(serverApiUrl('/api/ocr-presign'), {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({files: [{name, size: blob.size, relativePath: name}]}),
+        signal,
+      });
+    } catch (err) {
+      if (err instanceof ServerUnreachableError) {
+        presignData = null; // lanjut ke multipart langsung di bawah
+      } else {
+        throw err;
+      }
+    }
+
+    if (presignData) {
+      const uploads = Array.isArray(presignData.uploads) ? presignData.uploads : [];
+      const upload = uploads[0] as {url?: string; method?: string; key?: string; name?: string; relativePath?: string; size?: number} | undefined;
+      if (typeof presignData.jobId !== 'string' || !upload?.url || !upload?.key) {
+        throw new ServerUnreachableError('Respons presign OCR tidak valid.');
+      }
+      jobId = presignData.jobId;
+
+      onProgress?.({status: 'Mengunggah gambar ke penyimpanan serverless…', progress: 22});
+      let putRes: Response;
+      try {
+        putRes = await fetch(upload.url, {method: upload.method || 'PUT', body: blob, signal});
+      } catch (err) {
+        if ((err as Error)?.name === 'AbortError') throw err;
+        throw new ServerUnreachableError('Unggah gambar OCR gagal.');
+      }
+      if (!putRes.ok) {
+        throw new ServerUnreachableError(`Unggah gambar OCR gagal (${putRes.status}).`);
+      }
+
+      onProgress?.({status: 'Server OCR memproses gambar…', progress: 45});
+      const data = await fetchServerJson(serverApiUrl('/api/ocr-process'), {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          jobId,
+          inputs: [{key: upload.key, name: upload.name || name, relativePath: upload.relativePath || name, size: upload.size ?? blob.size}],
+          settings: payloadSettings,
+        }),
+        signal,
+      });
+      onProgress?.({status: 'Menerima hasil OCR…', progress: 90});
+      return mapServerOcrResult(data as ServerOcrResponse, settings, startTime);
+    }
+
+    // Fallback jalur langsung: multipart ke /api/ocr-process (tanpa R2).
+    onProgress?.({status: 'Mengirim gambar ke server OCR…', progress: 20});
+    const form = new FormData();
+    form.append('files', blob, name);
+    form.append('language', payloadSettings.language);
+    form.append('psm', payloadSettings.psm);
+    form.append('accuracy', payloadSettings.accuracy);
+    form.append('whitelist', payloadSettings.whitelist);
+    form.append('blacklist', payloadSettings.blacklist);
+    const data = await fetchServerJson(serverApiUrl('/api/ocr-process'), {
+      method: 'POST',
+      body: form,
+      signal,
+    });
+    onProgress?.({status: 'Menerima hasil OCR…', progress: 90});
+    return mapServerOcrResult(data as ServerOcrResponse, settings, startTime);
+  } finally {
+    if (jobId) {
+      // Server sudah membersihkan sesi R2-nya; panggilan ini pembersih cadangan.
+      void fetch(serverApiUrl('/api/upload-cleanup'), {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({jobId}),
+      }).catch(() => {});
+    }
+  }
+}
+
 class LocalOcrEngine {
   private activeWorker: Worker | null = null;
   private isCancelled = false;
+  private serverAbortController: AbortController | null = null;
 
   async runOcr(
+    imageSource: HTMLCanvasElement | string | Blob,
+    settings: OcrSettings,
+    onProgress?: (update: OcrProgressUpdate) => void,
+    options?: {forceSingleBubble?: boolean},
+  ): Promise<OcrResult> {
+    this.isCancelled = false;
+
+    if (settings.engine === 'server' && typeof window !== 'undefined') {
+      const controller = new AbortController();
+      this.serverAbortController = controller;
+      try {
+        onProgress?.({status: 'Memakai server OCR (serverless)…', progress: 5});
+        const result = await runServerOcrMain(imageSource, settings, onProgress, controller.signal);
+        if (this.isCancelled) {
+          throw new DOMException('OCR processing cancelled by user.', 'AbortError');
+        }
+        return result;
+      } catch (err) {
+        if (this.isCancelled || (err as Error)?.name === 'AbortError') {
+          throw new DOMException('OCR processing cancelled by user.', 'AbortError');
+        }
+        if (err instanceof ServerUnreachableError) {
+          onProgress?.({status: 'Server OCR tidak terjangkau, memakai mesin lokal…', progress: 5});
+          // Jatuh ke mesin lokal di bawah.
+        } else {
+          throw err instanceof Error ? err : new Error(String(err));
+        }
+      } finally {
+        if (this.serverAbortController === controller) {
+          this.serverAbortController = null;
+        }
+      }
+    }
+
+    return this.runOcrLocal(imageSource, settings, onProgress, options);
+  }
+
+  private async runOcrLocal(
     imageSource: HTMLCanvasElement | string | Blob,
     settings: OcrSettings,
     onProgress?: (update: OcrProgressUpdate) => void,
@@ -1219,6 +1506,14 @@ class LocalOcrEngine {
 
   async cancel(): Promise<void> {
     this.isCancelled = true;
+    if (this.serverAbortController) {
+      try {
+        this.serverAbortController.abort();
+      } catch {
+        // Abaikan kegagalan abort
+      }
+      this.serverAbortController = null;
+    }
     if (this.activeWorker) {
       const workerToStop = this.activeWorker;
       this.activeWorker = null;
