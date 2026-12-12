@@ -124,6 +124,41 @@ test('lib/ocr: validasi bahasa, format, dan pemetaan hasil Tesseract', () => {
   assert.equal(ocr.normalizeOcrSettings({ language: 'ind', psm: '99', accuracy: 'high' }).psm, '3');
   assert.equal(ocr.normalizeOcrSettings({ language: 'ind', accuracy: 'high' }).dpi, '300');
 
+  // PSM otomatis khusus manga/manhwa: default '3' dialihkan untuk CJK,
+  // pilihan eksplisit selalu dihormati, bahasa lain tidak berubah.
+  assert.equal(ocr.normalizeOcrSettings({ language: 'jpn_vert' }).psm, '5');
+  assert.equal(ocr.normalizeOcrSettings({ language: 'kor' }).psm, '11');
+  assert.equal(ocr.normalizeOcrSettings({ language: 'jpn+eng' }).psm, '11');
+  assert.equal(ocr.normalizeOcrSettings({ language: 'kor', psm: '6' }).psm, '6');
+  assert.equal(ocr.normalizeOcrSettings({ language: 'eng' }).psm, '3');
+  assert.equal(ocr.normalizeOcrSettings({}).autoTileTallStrips, true);
+  assert.equal(ocr.normalizeOcrSettings({ autoTileTallStrips: 'false' }).autoTileTallStrips, false);
+  assert.equal(ocr.isTallStrip(700, 3600), true);
+  assert.equal(ocr.isTallStrip(1700, 1250), false);
+
+  // Blok ramping untuk analisis layout di klien (words/symbols dibuang).
+  const lean = ocr.toLeanBlocks([{
+    text: 'HALO\n', confidence: 90, bbox: { x0: 1, y0: 2, x1: 50, y1: 20 },
+    paragraphs: [{
+      text: 'HALO\n', confidence: 90, bbox: { x0: 1, y0: 2, x1: 50, y1: 20 },
+      lines: [{
+        text: 'HALO\n', confidence: 91, bbox: { x0: 1, y0: 2, x1: 50, y1: 20 },
+        words: [{ text: 'HALO', symbols: [{ text: 'H' }] }]
+      }]
+    }]
+  }]);
+  assert.equal(lean[0].paragraphs[0].lines[0].text, 'HALO');
+  assert.equal(lean[0].paragraphs[0].lines[0].words, undefined);
+
+  // Dedupe baris overlap antar-tile strip tinggi.
+  const deduped = ocr.dedupeLines([
+    { text: 'SAMA', confidence: 90, bbox: { x0: 10, y0: 100, x1: 200, y1: 140 } },
+    { text: 'SAMA', confidence: 95, bbox: { x0: 10, y0: 100, x1: 200, y1: 140 } },
+    { text: 'LAIN', confidence: 88, bbox: { x0: 10, y0: 200, x1: 200, y1: 240 } }
+  ]);
+  assert.deepEqual(deduped.map((l) => l.text), ['SAMA', 'LAIN']);
+  assert.equal(ocr.blocksFromLines(deduped)[0].paragraphs[0].lines[0].text, 'SAMA');
+
   const mapped = ocr.mapTesseractData({
     text: 'HALO DUNIA\nBARIS KEDUA\n',
     confidence: 92.4,
@@ -223,4 +258,34 @@ test('OCR serverless nyata membaca teks (gated OCR_SERVER_TEST=1)', { skip: !pro
   assert.equal(body.results[0].status, 'done');
   assert.match(body.results[0].text, /HELLO/);
   assert.ok(body.results[0].lines.length >= 1);
+  assert.ok(body.results[0].blocks.length >= 1, 'blok terstruktur untuk analisis manga di klien');
+});
+
+test('OCR serverless strip manhwa tinggi: tiling + dedupe (gated OCR_SERVER_TEST=1)', { skip: !process.env.OCR_SERVER_TEST }, async () => {
+  const sharp = require('sharp');
+  const texts = ['PART ONE OPENING LINE', 'PART TWO MIDDLE LINE', 'PART THREE CLOSING LINE'];
+  const ys = [300, 1800, 3300];
+  const rows = texts.map((t, i) => '<text x="40" y="' + ys[i] + '" font-family="Arial" font-size="44" fill="black">' + t + '</text>').join('');
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="700" height="3600"><rect width="700" height="3600" fill="white"/>' + rows + '</svg>';
+  const png = await sharp(Buffer.from(svg)).png().toBuffer();
+  const form = new FormData();
+  form.append('files', new Blob([png], { type: 'image/png' }), 'manhwa-strip.png');
+  form.append('language', 'eng');
+  const res = await fetch(baseUrl + '/api/ocr-process', { method: 'POST', body: form });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  const result = body.results[0];
+  assert.equal(result.status, 'done');
+  assert.equal(result.height, 3600);
+  assert.deepEqual(result.lines.map((l) => l.text), texts);
+  assert.ok(result.blocks.length >= 3);
+  assert.ok(result.blocks.every((b) => b.paragraphs[0].lines[0].bbox));
+});
+
+test('klien memakai analisis layout lokal pada blok server (bukan gabung baris polos)', () => {
+  const engine = fs.readFileSync(path.join(ROOT, 'ocr/src/services/ocrEngine.ts'), 'utf8');
+  assert.match(engine, /analyzeCenteredLayoutAndFormat\(\s*item\.blocks/);
+  assert.match(engine, /autoTileTallStrips: settings\.autoTileTallStrips/);
+  assert.match(engine, /sliceTallCanvasWithOffsets\(imageSource, 1600, 320\)/);
+  assert.match(engine, /mergeSliceTexts\(/);
 });

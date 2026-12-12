@@ -1015,6 +1015,7 @@ interface ServerOcrResultItem {
   width?: number;
   height?: number;
   lines?: ServerOcrLine[];
+  blocks?: Block[];
 }
 
 interface ServerOcrResponse {
@@ -1074,6 +1075,8 @@ function mapServerOcrResult(
   data: ServerOcrResponse,
   settings: OcrSettings,
   startTime: number,
+  forceSingleBubble = false,
+  offsetY = 0,
 ): OcrResult {
   const item = Array.isArray(data?.results) ? data.results[0] : undefined;
   if (!item) {
@@ -1084,19 +1087,55 @@ function mapServerOcrResult(
   }
 
   const language = item.language || data.language || settings.language;
+  const confidence = Math.round(Number(item.confidence) || 0);
+  const durationMs = Math.round(Number(item.durationMs) || performance.now() - startTime);
+
+  // Jalur utama manga/manhwa: pakai ulang analisis layout lokal yang sama
+  // seperti mesin browser — pengelompokan gelembung, urutan baca (termasuk
+  // kolom vertikal/kanan-ke-kiri Jepang), perataan, dan format per-bubble.
+  // Sebelumnya jalur serverless hanya menggabung baris polos sehingga hasil
+  // komik menjadi kacau (urutan loncat, bubble terpisah-pisah).
+  if (Array.isArray(item.blocks) && item.blocks.length > 0) {
+    const analyzed = analyzeCenteredLayoutAndFormat(
+      item.blocks,
+      item.text || '',
+      item.width || 0,
+      language,
+      settings,
+      forceSingleBubble,
+      offsetY,
+    );
+    if (analyzed.text || analyzed.regions.length > 0) {
+      const finalText = settings.prefixNewlinesWithDashColon
+        ? formatLineStartPrefix(analyzed.text)
+        : analyzed.text;
+      return {
+        text: finalText,
+        confidence,
+        durationMs,
+        ...computeTextMetrics(finalText),
+        language,
+        detectedAlignment: analyzed.alignment,
+        regions: analyzed.regions,
+      };
+    }
+  }
   const lines = Array.isArray(item.lines) ? item.lines : [];
   const rawText = lines.length
     ? lines.map((line) => line.text).join('\n')
     : item.text || '';
-  const text = cleanComicOcrText(rawText, language, settings.comicCleanup);
+  const cleanedText = cleanComicOcrText(rawText, language, settings.comicCleanup);
+  const text = settings.prefixNewlinesWithDashColon
+    ? formatLineStartPrefix(cleanedText)
+    : cleanedText;
 
   const regions: OcrBubbleRegion[] = lines.map((line, index) => ({
     id: `server-line-${index}`,
     x0: line.bbox.x0,
-    y0: line.bbox.y0,
+    y0: line.bbox.y0 + offsetY,
     x1: line.bbox.x1,
-    y1: line.bbox.y1,
-    lineBoxes: [line.bbox],
+    y1: line.bbox.y1 + offsetY,
+    lineBoxes: [{...line.bbox, y0: line.bbox.y0 + offsetY, y1: line.bbox.y1 + offsetY}],
     text: cleanComicOcrText(line.text, language, settings.comicCleanup),
   }));
 
@@ -1135,6 +1174,7 @@ async function runServerOcrMain(
   settings: OcrSettings,
   onProgress: ((update: OcrProgressUpdate) => void) | undefined,
   signal: AbortSignal,
+  options?: {forceSingleBubble?: boolean; offsetY?: number},
 ): Promise<OcrResult> {
   const startTime = performance.now();
   const {blob, name} = await imageSourceToBlob(imageSource);
@@ -1144,6 +1184,7 @@ async function runServerOcrMain(
     accuracy: settings.accuracy,
     whitelist: settings.whitelist,
     blacklist: settings.blacklist,
+    autoTileTallStrips: settings.autoTileTallStrips,
   };
 
   let jobId: string | null = null;
@@ -1198,7 +1239,7 @@ async function runServerOcrMain(
         signal,
       });
       onProgress?.({status: 'Menerima hasil OCR…', progress: 90});
-      return mapServerOcrResult(data as ServerOcrResponse, settings, startTime);
+      return mapServerOcrResult(data as ServerOcrResponse, settings, startTime, options?.forceSingleBubble, options?.offsetY);
     }
 
     // Fallback jalur langsung: multipart ke /api/ocr-process (tanpa R2).
@@ -1210,13 +1251,14 @@ async function runServerOcrMain(
     form.append('accuracy', payloadSettings.accuracy);
     form.append('whitelist', payloadSettings.whitelist);
     form.append('blacklist', payloadSettings.blacklist);
+    form.append('autoTileTallStrips', String(payloadSettings.autoTileTallStrips));
     const data = await fetchServerJson(serverApiUrl('/api/ocr-process'), {
       method: 'POST',
       body: form,
       signal,
     });
     onProgress?.({status: 'Menerima hasil OCR…', progress: 90});
-    return mapServerOcrResult(data as ServerOcrResponse, settings, startTime);
+    return mapServerOcrResult(data as ServerOcrResponse, settings, startTime, options?.forceSingleBubble, options?.offsetY);
   } finally {
     if (jobId) {
       // Server sudah membersihkan sesi R2-nya; panggilan ini pembersih cadangan.
@@ -1247,7 +1289,100 @@ class LocalOcrEngine {
       this.serverAbortController = controller;
       try {
         onProgress?.({status: 'Memakai server OCR (serverless)…', progress: 5});
-        const result = await runServerOcrMain(imageSource, settings, onProgress, controller.signal);
+
+        // Strip manhwa/webtoon tinggi: potong di klien pada gutter (sama seperti
+        // mesin lokal) lalu OCR per tile di server — gambar raksasa tidak pernah
+        // dikirim utuh ke server, dan hasil tile digabung di sini.
+        const isTallStripCanvas =
+          imageSource instanceof HTMLCanvasElement &&
+          settings.autoTileTallStrips &&
+          imageSource.height > 2200 &&
+          imageSource.height / Math.max(1, imageSource.width) > 2.2;
+
+        let result: OcrResult;
+        if (isTallStripCanvas) {
+          const slices = sliceTallCanvasWithOffsets(imageSource, 1600, 320);
+          if (slices.length > 1) {
+            const startTime = performance.now();
+            const sliceTexts: string[] = [];
+            const collectedRegions: OcrBubbleRegion[] = [];
+            let confidenceSum = 0;
+            let confidenceCount = 0;
+            const alignmentCounts: Record<DetectedTextAlignment, number> = {
+              left: 0,
+              center: 0,
+              right: 0,
+            };
+
+            for (let i = 0; i < slices.length; i++) {
+              if (this.isCancelled) {
+                throw new DOMException('OCR processing cancelled by user.', 'AbortError');
+              }
+              const tileResult = await runServerOcrMain(
+                slices[i].canvas,
+                settings,
+                (prog) => {
+                  onProgress?.({
+                    status: prog.status,
+                    progress: Math.round(((i + prog.progress / 100) / slices.length) * 100),
+                  });
+                },
+                controller.signal,
+                {forceSingleBubble: options?.forceSingleBubble, offsetY: slices[i].offsetY},
+              );
+              if (tileResult.text) {
+                sliceTexts.push(tileResult.text);
+                collectedRegions.push(...tileResult.regions);
+                confidenceSum += tileResult.confidence || 0;
+                confidenceCount++;
+                alignmentCounts[tileResult.detectedAlignment]++;
+              }
+            }
+
+            if (this.isCancelled) {
+              throw new DOMException('OCR processing cancelled by user.', 'AbortError');
+            }
+
+            const combinedRaw = mergeSliceTexts(
+              sliceTexts,
+              settings.language,
+              settings.singleLinePerBubble,
+            );
+            const cleanText = cleanComicOcrText(
+              combinedRaw,
+              settings.language,
+              settings.comicCleanup,
+            );
+            const finalText = settings.prefixNewlinesWithDashColon
+              ? formatLineStartPrefix(cleanText)
+              : cleanText;
+            const detectedAlignment: DetectedTextAlignment =
+              alignmentCounts.center > 0 && alignmentCounts.center >= alignmentCounts.left
+                ? 'center'
+                : alignmentCounts.right > alignmentCounts.left
+                  ? 'right'
+                  : 'left';
+
+            result = {
+              text: finalText,
+              confidence: confidenceCount > 0 ? Math.round(confidenceSum / confidenceCount) : 0,
+              durationMs: Math.round(performance.now() - startTime),
+              ...computeTextMetrics(finalText),
+              language: settings.language,
+              detectedAlignment,
+              regions: mergeSliceRegions(collectedRegions),
+            };
+          } else {
+            result = await runServerOcrMain(imageSource, settings, onProgress, controller.signal, {
+              forceSingleBubble: options?.forceSingleBubble,
+            });
+          }
+        } else {
+          result = await runServerOcrMain(imageSource, settings, onProgress, controller.signal, {
+            forceSingleBubble: options?.forceSingleBubble,
+          });
+        }
+
         if (this.isCancelled) {
           throw new DOMException('OCR processing cancelled by user.', 'AbortError');
         }

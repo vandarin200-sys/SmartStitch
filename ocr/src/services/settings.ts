@@ -34,7 +34,7 @@ export interface PsmOption {
 }
 
 export const PSM_OPTIONS: PsmOption[] = [
-  {value: '3', label: 'Auto (Default)', description: 'Fully automatic page segmentation without OSD'},
+  {value: '3', label: 'Auto (Default)', description: 'Fully automatic page segmentation without OSD. On the server, CJK manga/manhwa languages auto-switch to Sparse (11) / Vertical (5).'},
   {value: '1', label: 'Auto with OSD', description: 'Automatic page segmentation with orientation & script detection'},
   {value: '4', label: 'Single Column', description: 'Assume a single column of text of variable sizes'},
   {value: '6', label: 'Single Block', description: 'Assume a single uniform block of text'},
