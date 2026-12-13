@@ -135,6 +135,10 @@ function sampleRingAroundBox(
   };
 }
 
+interface FullImageCache {
+  data: Uint8ClampedArray | null;
+}
+
 function cleanBoxWithSurroundFill(
   ctx: CanvasRenderingContext2D,
   imgW: number,
@@ -145,6 +149,7 @@ function cleanBoxWithSurroundFill(
   rawY1: number,
   padX: number,
   padY: number,
+  cache?: FullImageCache,
 ): RGB {
   const x0 = Math.max(0, Math.floor(rawX0 - padX));
   const y0 = Math.max(0, Math.floor(rawY0 - padY));
@@ -156,7 +161,16 @@ function cleanBoxWithSurroundFill(
     return {r: 255, g: 255, b: 255, lum: 255};
   }
 
-  const fullData = ctx.getImageData(0, 0, imgW, imgH).data;
+  // Baca kanvas penuh SEKALI per panggilan typeset (sebelumnya per baris per
+  // region — pada strip manhwa raksasa itu membekukan browser). Setiap
+  // penulisan di bawah memperbarui cache agar tetap sinkron dengan kanvas.
+  let fullData: Uint8ClampedArray;
+  if (cache?.data) {
+    fullData = cache.data;
+  } else {
+    fullData = ctx.getImageData(0, 0, imgW, imgH).data;
+    if (cache) cache.data = fullData;
+  }
   const ring = sampleRingAroundBox(fullData, imgW, imgH, x0, y0, x1, y1);
 
   if (ring.isUniform) {
@@ -164,6 +178,21 @@ function cleanBoxWithSurroundFill(
     ctx.fillStyle = `rgb(${Math.round(ring.overall.r)}, ${Math.round(ring.overall.g)}, ${Math.round(ring.overall.b)})`;
     ctx.fillRect(x0, y0, w, h);
     ctx.restore();
+    if (cache?.data) {
+      const r = Math.round(ring.overall.r);
+      const g = Math.round(ring.overall.g);
+      const b = Math.round(ring.overall.b);
+      for (let py = y0; py <= y1; py++) {
+        let idx = (py * imgW + x0) * 4;
+        for (let px = x0; px <= x1; px++) {
+          cache.data[idx] = r;
+          cache.data[idx + 1] = g;
+          cache.data[idx + 2] = b;
+          cache.data[idx + 3] = 255;
+          idx += 4;
+        }
+      }
+    }
     return ring.overall;
   }
 
@@ -221,6 +250,20 @@ function cleanBoxWithSurroundFill(
     }
   }
   ctx.putImageData(patch, x0, y0);
+  if (cache?.data) {
+    for (let py = 0; py < h; py++) {
+      let srcIdx = py * w * 4;
+      let dstIdx = ((y0 + py) * imgW + x0) * 4;
+      for (let px = 0; px < w; px++) {
+        cache.data[dstIdx] = out[srcIdx];
+        cache.data[dstIdx + 1] = out[srcIdx + 1];
+        cache.data[dstIdx + 2] = out[srcIdx + 2];
+        cache.data[dstIdx + 3] = out[srcIdx + 3];
+        srcIdx += 4;
+        dstIdx += 4;
+      }
+    }
+  }
   return ring.overall;
 }
 
@@ -396,7 +439,15 @@ export function mapTextToRegions(
         .map((p) => p.replace(/\n/g, ' ').trim())
         .filter(Boolean);
 
-  return parts.slice(0, regionsCount);
+  // Baris berlebih (mis. hasil terjemahan terpecah) jangan dibuang diam-diam:
+  // gabungkan ke region terakhir agar tidak ada teks yang hilang.
+  if (parts.length > regionsCount) {
+    const merged = parts.slice(0, regionsCount);
+    merged[regionsCount - 1] = parts.slice(regionsCount - 1).join(' ');
+    return merged;
+  }
+
+  return parts;
 }
 
 export function typesetRegionsOnCanvas(
@@ -415,6 +466,7 @@ export function typesetRegionsOnCanvas(
 
   ctx.drawImage(baseCanvas, 0, 0);
 
+  const fullCache: FullImageCache = {data: null};
   const bgColors: RGB[] = [];
   for (let i = 0; i < regions.length; i++) {
     const reg = regions[i];
@@ -435,6 +487,7 @@ export function typesetRegionsOnCanvas(
           lb.y1,
           padX,
           padY,
+          fullCache,
         );
       }
     } else {
@@ -448,6 +501,7 @@ export function typesetRegionsOnCanvas(
         reg.y1,
         6,
         6,
+        fullCache,
       );
     }
     bgColors.push(dominantBg);
@@ -456,8 +510,11 @@ export function typesetRegionsOnCanvas(
   let appliedCount = 0;
   if (!options.cleanOnly) {
     for (let i = 0; i < regions.length; i++) {
-      const textForBubble = replacementLines[i] ?? regions[i].text;
-      if (!textForBubble?.trim()) continue;
+      // HANYA teks dari pemetakan pemakai yang digambar. Sebelumnya region
+      // tanpa baris pengganti digambar ulang dari teks OCR asli, sehingga
+      // baris yang sudah dihapus/dikosongkan pengguna muncul kembali.
+      const textForBubble = replacementLines[i] ?? '';
+      if (!textForBubble.trim()) continue;
       drawFittedTextInRegion(ctx, regions[i], textForBubble, bgColors[i], options);
       appliedCount++;
     }

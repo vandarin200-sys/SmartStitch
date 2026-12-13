@@ -529,7 +529,12 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
           colorBaseCanvasRef.current = baseColor;
         }
 
-        const effectiveText = overrideText ?? typesetSourceText ?? text;
+        // Teks yang sedang tampil (state `text`) selalu menang atas snapshot
+        // typeset sebelumnya: jalur "Apply to Image" dari Translate sudah
+        // memanggil setText + meneruskan override, jadi memprioritaskan
+        // typesetSourceText hanya membuat edit terbaru pengguna terabaikan
+        // saat tombol font/clean-mode ditekan ulang.
+        const effectiveText = overrideText ?? text;
         if (overrideText !== undefined) {
           setTypesetSourceText(overrideText);
         }
