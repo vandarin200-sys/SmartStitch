@@ -32,7 +32,7 @@ export default defineConfig(() => {
           short_name: 'VAN OCR',
           description:
             'Offline-first local Optical Character Recognition workspace powered by Tesseract.js and Canvas preprocessing.',
-          theme_color: '#0F766E',
+          theme_color: '#4F46E5',
           background_color: '#F8FAFC',
           display: 'standalone',
           start_url: '/ocr/',

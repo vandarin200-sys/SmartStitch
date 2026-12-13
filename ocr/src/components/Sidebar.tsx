@@ -64,7 +64,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           type="button"
           onClick={() => handleNavClick('dashboard')}
-          className="flex items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 rounded-lg"
+          className="flex items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 rounded-lg"
         >
           <img
             src={`${import.meta.env.BASE_URL}icon.svg`}
@@ -103,16 +103,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
               key={item.id}
               type="button"
               onClick={() => handleNavClick(item.id)}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 ${
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${
                 active
-                  ? 'bg-teal-50 text-teal-800 font-semibold dark:bg-teal-950/60 dark:text-teal-300'
+                  ? 'bg-indigo-50 text-indigo-800 font-semibold dark:bg-indigo-950/60 dark:text-indigo-300'
                   : 'text-slate-600 font-medium dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
               <span className="flex items-center gap-3 min-w-0">
                 <Icon
                   className={`w-4 h-4 shrink-0 ${
-                    active ? 'text-teal-700 dark:text-teal-400' : ''
+                    active ? 'text-indigo-700 dark:text-indigo-400' : ''
                   }`}
                 />
                 <span className="truncate">{item.label}</span>
@@ -121,7 +121,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span
                   className={`text-xs font-mono tabular-nums shrink-0 ml-2 ${
                     active
-                      ? 'text-teal-700 dark:text-teal-300'
+                      ? 'text-indigo-700 dark:text-indigo-300'
                       : 'text-slate-400 dark:text-slate-500'
                   }`}
                 >
@@ -171,7 +171,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={() => setShowIosModal(false)}
-              className="mt-4 w-full py-2 px-4 rounded-lg text-sm font-medium bg-teal-700 text-white hover:bg-teal-800 transition-colors"
+              className="mt-4 w-full py-2 px-4 rounded-lg text-sm font-medium bg-indigo-700 text-white hover:bg-indigo-800 transition-colors"
             >
               Done
             </button>

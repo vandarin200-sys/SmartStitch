@@ -34,16 +34,12 @@
     ocr: document.getElementById("tool-ocr")
   };
   var ocrFrame = document.getElementById("ocrFrame");
-  var ocrLoading = document.getElementById("ocrLoading");
   var currentTool = "smartstitch";
   var ocrLoaded = false;
 
   function loadOcrFrame() {
     if (!ocrFrame || ocrLoaded) return;
     ocrLoaded = true;
-    ocrFrame.addEventListener("load", function () {
-      if (ocrLoading) ocrLoading.classList.add("done");
-    }, { once: true });
     // Dimuat malas pada aktivasi pertama agar tab SmartStitch tetap ringan,
     // lalu iframe dipertahankan agar state VAN-OCR (riwayat, pengaturan) utuh
     // saat pengguna bolak-balik antar-tab.

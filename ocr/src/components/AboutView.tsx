@@ -67,7 +67,7 @@ export const AboutView: React.FC = () => {
           <a
             href="/van-ocr-project.zip"
             download="van-ocr-project.zip"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-teal-700 text-white hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-700 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-indigo-700 text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 transition-colors"
           >
             <Archive className="w-4 h-4" />
             Download Complete Project (ZIP)

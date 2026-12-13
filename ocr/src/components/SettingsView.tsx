@@ -119,7 +119,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               onChange={(e) =>
                 onUpdateSettings({accuracy: e.target.value as OcrAccuracy})
               }
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-600"
             >
               <option value="fast">Fast (150 DPI · Quick Pass)</option>
               <option value="balanced">Balanced (220 DPI · Recommended)</option>
@@ -139,7 +139,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               id="setting-psm"
               value={settings.psm}
               onChange={(e) => onUpdateSettings({psm: e.target.value})}
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-600"
             >
               {PSM_OPTIONS.map((p) => (
                 <option key={p.value} value={p.value}>
@@ -166,7 +166,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               value={settings.whitelist}
               onChange={(e) => onUpdateSettings({whitelist: e.target.value})}
               placeholder="e.g. 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-600"
             />
           </div>
 
@@ -184,7 +184,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               value={settings.blacklist}
               onChange={(e) => onUpdateSettings({blacklist: e.target.value})}
               placeholder="Characters to ignore, e.g. |~`"
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-600"
             />
           </div>
 
@@ -204,7 +204,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   textAlignment: e.target.value as TextAlignment,
                 })
               }
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-600"
             >
               <option value="auto">Auto-Detect (Centered / Left / Right)</option>
               <option value="left">Always Left (Rata Kiri)</option>
@@ -231,7 +231,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               onChange={(e) =>
                 onUpdateSettings({maxDimension: Number(e.target.value)})
               }
-              className="w-full accent-teal-700"
+              className="w-full accent-indigo-700"
             />
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
               Safely resizes ultra-high-resolution images to keep browser memory stable.
@@ -247,7 +247,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onChange={(e) =>
                   onUpdateSettings({preserveInterwordSpaces: e.target.checked})
                 }
-                className="mt-1 rounded border-slate-300 dark:border-slate-600 text-teal-700 focus:ring-teal-600"
+                className="mt-1 rounded border-slate-300 dark:border-slate-600 text-indigo-700 focus:ring-indigo-600"
               />
               <span>
                 <span className="font-medium block">
@@ -266,7 +266,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onChange={(e) =>
                   onUpdateSettings({autoSaveHistory: e.target.checked})
                 }
-                className="mt-1 rounded border-slate-300 dark:border-slate-600 text-teal-700 focus:ring-teal-600"
+                className="mt-1 rounded border-slate-300 dark:border-slate-600 text-indigo-700 focus:ring-indigo-600"
               />
               <span>
                 <span className="font-medium block">
@@ -285,7 +285,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onChange={(e) =>
                   onUpdateSettings({comicCleanup: e.target.checked})
                 }
-                className="mt-1 rounded border-slate-300 dark:border-slate-600 text-teal-700 focus:ring-teal-600"
+                className="mt-1 rounded border-slate-300 dark:border-slate-600 text-indigo-700 focus:ring-indigo-600"
               />
               <span>
                 <span className="font-medium block">
@@ -304,7 +304,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onChange={(e) =>
                   onUpdateSettings({autoTileTallStrips: e.target.checked})
                 }
-                className="mt-1 rounded border-slate-300 dark:border-slate-600 text-teal-700 focus:ring-teal-600"
+                className="mt-1 rounded border-slate-300 dark:border-slate-600 text-indigo-700 focus:ring-indigo-600"
               />
               <span>
                 <span className="font-medium block">
@@ -324,7 +324,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     centeredTextOptimization: e.target.checked,
                   })
                 }
-                className="mt-1 rounded border-slate-300 dark:border-slate-600 text-teal-700 focus:ring-teal-600"
+                className="mt-1 rounded border-slate-300 dark:border-slate-600 text-indigo-700 focus:ring-indigo-600"
               />
               <span>
                 <span className="font-medium block">
@@ -345,7 +345,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     prefixNewlinesWithDashColon: e.target.checked,
                   })
                 }
-                className="mt-1 rounded border-slate-300 dark:border-slate-600 text-teal-700 focus:ring-teal-600"
+                className="mt-1 rounded border-slate-300 dark:border-slate-600 text-indigo-700 focus:ring-indigo-600"
               />
               <span>
                 <span className="font-medium block">
@@ -366,7 +366,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     singleLinePerBubble: e.target.checked,
                   })
                 }
-                className="mt-1 rounded border-slate-300 dark:border-slate-600 text-teal-700 focus:ring-teal-600"
+                className="mt-1 rounded border-slate-300 dark:border-slate-600 text-indigo-700 focus:ring-indigo-600"
               />
               <span>
                 <span className="font-medium block">
@@ -397,7 +397,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <div className="grid gap-3 sm:grid-cols-2">
           <label className={`flex items-start gap-3 rounded-xl border px-4 py-3 cursor-pointer transition-colors ${
             settings.engine === 'server'
-              ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/40'
+              ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/40'
               : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
           }`}>
             <input
@@ -405,11 +405,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               name="ocr-engine"
               checked={settings.engine === 'server'}
               onChange={() => onUpdateSettings({engine: 'server'})}
-              className="mt-0.5 accent-teal-700"
+              className="mt-0.5 accent-indigo-700"
             />
             <span>
               <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
-                <Server className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                <Server className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
                 Serverless (recommended)
               </span>
               <span className="block text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -421,7 +421,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           <label className={`flex items-start gap-3 rounded-xl border px-4 py-3 cursor-pointer transition-colors ${
             settings.engine === 'local'
-              ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/40'
+              ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/40'
               : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
           }`}>
             <input
@@ -429,11 +429,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               name="ocr-engine"
               checked={settings.engine === 'local'}
               onChange={() => onUpdateSettings({engine: 'local'})}
-              className="mt-0.5 accent-teal-700"
+              className="mt-0.5 accent-indigo-700"
             />
             <span>
               <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
-                <HardDrive className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                <HardDrive className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
                 Local (browser)
               </span>
               <span className="block text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -475,7 +475,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     type="checkbox"
                     checked={isActive}
                     onChange={() => toggleLanguageInMulti(lang.code)}
-                    className="rounded border-slate-300 dark:border-slate-600 text-teal-700 focus:ring-teal-600"
+                    className="rounded border-slate-300 dark:border-slate-600 text-indigo-700 focus:ring-indigo-600"
                   />
                   <div>
                     <span className="text-sm font-medium text-slate-900 dark:text-slate-100">
@@ -494,13 +494,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   </span>
 
                   {lang.bundled ? (
-                    <span className="inline-flex items-center gap-1 text-teal-700 dark:text-teal-400 font-medium">
+                    <span className="inline-flex items-center gap-1 text-indigo-700 dark:text-indigo-400 font-medium">
                       <Check className="w-3.5 h-3.5" />
                       Bundled Offline
                     </span>
                   ) : isCached ? (
                     <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1 text-teal-700 dark:text-teal-400 font-medium">
+                      <span className="inline-flex items-center gap-1 text-indigo-700 dark:text-indigo-400 font-medium">
                         <Check className="w-3.5 h-3.5" />
                         Cached Offline
                       </span>
@@ -536,7 +536,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
           <div>
             <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <Languages className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+              <Languages className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
               LibreTranslate Translation Server
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -592,7 +592,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   },
                 })
               }
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-600"
             >
               <option value="auto">Auto (LibreTranslate + Fallback)</option>
               <option value="libretranslate">LibreTranslate Only</option>
@@ -621,7 +621,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   })
                 }
                 placeholder="http://localhost:5000"
-                className="flex-1 min-w-[200px] rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="flex-1 min-w-[200px] rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-600"
               />
               <button
                 type="button"
@@ -672,7 +672,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   },
                 })
               }
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-600"
             >
               {LIBRETRANSLATE_FALLBACK_LANGUAGES.map((l) => (
                 <option key={l.code} value={l.code}>
@@ -702,7 +702,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 })
               }
               placeholder="Optional LibreTranslate API key"
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-600"
             />
           </div>
         </div>
@@ -711,7 +711,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <p
             className={`text-xs font-medium ${
               ltStatus.ok
-                ? 'text-teal-700 dark:text-teal-400'
+                ? 'text-indigo-700 dark:text-indigo-400'
                 : 'text-red-600 dark:text-red-400'
             }`}
           >

@@ -790,12 +790,12 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
         <section
           className={`rounded-2xl border border-dashed p-10 sm:p-16 text-center bg-white dark:bg-slate-900 transition-colors ${
             isDragging
-              ? 'border-teal-600 bg-teal-50/40 dark:bg-teal-950/30'
+              ? 'border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/30'
               : 'border-slate-300 dark:border-slate-700'
           }`}
         >
           <div className="max-w-lg mx-auto">
-            <div className="w-12 h-12 rounded-xl bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-400 flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-400 flex items-center justify-center mx-auto">
               <Upload className="w-6 h-6" />
             </div>
             <h2 className="mt-5 font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 text-balance">
@@ -809,7 +809,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-teal-700 text-white hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-700 transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-indigo-700 text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 transition-colors whitespace-nowrap"
               >
                 <FolderOpen className="w-4 h-4" />
                 Browse Files
@@ -841,7 +841,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                     'centered',
                   )
                 }
-                className="font-medium text-teal-700 dark:text-teal-400 hover:underline"
+                className="font-medium text-indigo-700 dark:text-indigo-400 hover:underline"
               >
                 Centered Poster
               </button>
@@ -855,7 +855,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                     'manga_horiz',
                   )
                 }
-                className="font-medium text-teal-700 dark:text-teal-400 hover:underline"
+                className="font-medium text-indigo-700 dark:text-indigo-400 hover:underline"
               >
                 Manga Bubbles
               </button>
@@ -869,7 +869,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                     'standard',
                   )
                 }
-                className="font-medium text-teal-700 dark:text-teal-400 hover:underline"
+                className="font-medium text-indigo-700 dark:text-indigo-400 hover:underline"
               >
                 Invoice Receipt
               </button>
@@ -882,7 +882,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
           <div
             className={`rounded-xl border bg-white dark:bg-slate-900 px-4 py-3 flex flex-wrap items-center justify-between gap-3 transition-colors ${
               isDragging
-                ? 'border-teal-600 bg-teal-50/40 dark:bg-teal-950/30'
+                ? 'border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/30'
                 : 'border-slate-200/80 dark:border-slate-800/80'
             }`}
           >
@@ -895,7 +895,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                     key={item.id}
                     className={`inline-flex items-center gap-2 pl-2 pr-1.5 py-1 rounded-lg border text-xs shrink-0 transition-colors ${
                       isActive
-                        ? 'border-teal-600 bg-teal-50/70 dark:bg-teal-950/40 text-teal-900 dark:text-teal-200'
+                        ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200'
                         : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -936,7 +936,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                 <button
                   type="button"
                   onClick={onSendToBatch}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/40 whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-indigo-700 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 whitespace-nowrap shrink-0"
                 >
                   <Layers className="w-3.5 h-3.5" />
                   Batch ({images.length})
@@ -950,7 +950,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                 aria-label="OCR Mode"
                 value={quickMode}
                 onChange={(e) => applyQuickMode(e.target.value as QuickMode)}
-                className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-600"
               >
                 <option value="standard">Mode: Standard Document</option>
                 <option value="centered">Mode: Centered Text (Rata Tengah)</option>
@@ -971,7 +971,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                   }
                   onUpdateSettings(patch);
                 }}
-                className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-600"
               >
                 {SUPPORTED_LANGUAGES.map((l) => (
                   <option key={l.code} value={l.code}>
@@ -1000,7 +1000,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                 <button
                   type="button"
                   onClick={() => void handleStartOcr()}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-lg text-xs font-semibold bg-teal-700 text-white hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-700 transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-lg text-xs font-semibold bg-indigo-700 text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 transition-colors whitespace-nowrap"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
                   Start OCR
@@ -1089,8 +1089,8 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                         onClick={() => setPreviewMode('typeset')}
                         className={`px-2 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                           previewMode === 'typeset'
-                            ? 'bg-teal-700 text-white shadow-xs'
-                            : 'text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/40'
+                            ? 'bg-indigo-700 text-white shadow-xs'
+                            : 'text-indigo-700 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40'
                         }`}
                       >
                         Typeset
@@ -1127,7 +1127,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                       />
                       {isCropping && cropDraft && (
                         <div
-                          className="absolute border-2 border-teal-500 bg-teal-500/20 pointer-events-none"
+                          className="absolute border-2 border-indigo-500 bg-indigo-500/20 pointer-events-none"
                           style={{
                             left: `${Math.min(cropDraft.startX, cropDraft.endX) * 100}%`,
                             top: `${Math.min(cropDraft.startY, cropDraft.endY) * 100}%`,
@@ -1164,8 +1164,8 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                           }}
                           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                             isCropping && scanBubbleMode
-                              ? 'bg-teal-700 text-white'
-                              : 'bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-200 hover:bg-teal-100 dark:hover:bg-teal-900/50'
+                              ? 'bg-indigo-700 text-white'
+                              : 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-200 hover:bg-indigo-100 dark:hover:bg-indigo-900/50'
                           }`}
                         >
                           <Focus className="w-3.5 h-3.5" />
@@ -1188,7 +1188,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                           }}
                           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                             isCropping && !scanBubbleMode && !addBoxMode
-                              ? 'bg-teal-700 text-white'
+                              ? 'bg-indigo-700 text-white'
                               : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                           }`}
                         >
@@ -1213,7 +1213,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                           title="Tandai kotak balon teks secara manual untuk dibersihkan & diisi teks"
                           className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                             isCropping && addBoxMode
-                              ? 'bg-teal-700 text-white'
+                              ? 'bg-indigo-700 text-white'
                               : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                           }`}
                         >
@@ -1358,7 +1358,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                         <button
                           type="button"
                           onClick={handleDownloadTypesetPng}
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-semibold bg-teal-700 text-white hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-700 whitespace-nowrap"
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-semibold bg-indigo-700 text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 whitespace-nowrap"
                         >
                           <ImageIcon className="w-3.5 h-3.5" />
                           Download PNG
@@ -1378,7 +1378,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                       <button
                         type="button"
                         onClick={handleAutoOtsu}
-                        className="font-medium text-teal-700 dark:text-teal-400 hover:underline"
+                        className="font-medium text-indigo-700 dark:text-indigo-400 hover:underline"
                       >
                         Auto Otsu
                       </button>
@@ -1436,7 +1436,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                                 updatePre({[opt.key]: val});
                               }
                             }}
-                            className="rounded border-slate-300 dark:border-slate-600 text-teal-700 focus:ring-teal-600"
+                            className="rounded border-slate-300 dark:border-slate-600 text-indigo-700 focus:ring-indigo-600"
                           />
                           <span>{opt.label}</span>
                         </label>
@@ -1463,7 +1463,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                         onChange={(e) =>
                           updatePre({contrast: Number(e.target.value)})
                         }
-                        className="w-full accent-teal-700"
+                        className="w-full accent-indigo-700"
                       />
                     </div>
 
@@ -1485,7 +1485,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                         onChange={(e) =>
                           updatePre({brightness: Number(e.target.value)})
                         }
-                        className="w-full accent-teal-700"
+                        className="w-full accent-indigo-700"
                       />
                     </div>
 
@@ -1510,7 +1510,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                             adaptiveThreshold: false,
                           })
                         }
-                        className="w-full accent-teal-700"
+                        className="w-full accent-indigo-700"
                       />
                     </div>
 
@@ -1532,7 +1532,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                         onChange={(e) =>
                           updatePre({scale: Number(e.target.value)})
                         }
-                        className="w-full accent-teal-700"
+                        className="w-full accent-indigo-700"
                       />
                     </div>
 
@@ -1553,7 +1553,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                         onChange={(e) =>
                           updatePre({rotation: Number(e.target.value)})
                         }
-                        className="w-full accent-teal-700"
+                        className="w-full accent-indigo-700"
                       />
                     </div>
                   </div>
@@ -1569,7 +1569,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                       id="adjust-psm"
                       value={settings.psm}
                       onChange={(e) => onUpdateSettings({psm: e.target.value})}
-                      className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-600"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                     >
                       {PSM_OPTIONS.map((p) => (
                         <option key={p.value} value={p.value}>
@@ -1598,7 +1598,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                     aria-label="Align Left"
                     className={`p-1.5 rounded-md transition-colors ${
                       resultAlign === 'left'
-                        ? 'bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-400 shadow-xs'
+                        ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-400 shadow-xs'
                         : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                     }`}
                   >
@@ -1611,7 +1611,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                     aria-label="Align Center"
                     className={`p-1.5 rounded-md transition-colors ${
                       resultAlign === 'center'
-                        ? 'bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-400 shadow-xs'
+                        ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-400 shadow-xs'
                         : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                     }`}
                   >
@@ -1624,7 +1624,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                     aria-label="Align Right"
                     className={`p-1.5 rounded-md transition-colors ${
                       resultAlign === 'right'
-                        ? 'bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-400 shadow-xs'
+                        ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-400 shadow-xs'
                         : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                     }`}
                   >
@@ -1635,7 +1635,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                 {/* Quiet Unboxed Summary */}
                 <div className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                   {isRunningOcr ? (
-                    <span className="text-teal-700 dark:text-teal-400 font-medium">
+                    <span className="text-indigo-700 dark:text-indigo-400 font-medium">
                       {ocrStatus} · {ocrProgress}%
                     </span>
                   ) : text ? (
@@ -1656,7 +1656,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
               {(isRunningOcr || (ocrProgress > 0 && ocrProgress < 100)) && (
                 <div className="h-1 w-full bg-slate-100 dark:bg-slate-800">
                   <div
-                    className="h-full bg-teal-600 transition-all duration-150"
+                    className="h-full bg-indigo-600 transition-all duration-150"
                     style={{width: `${ocrProgress}%`}}
                   />
                 </div>
@@ -1704,7 +1704,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                   placeholder="Click Start OCR (or use Scan Bubble on a speech bubble) to extract text here..."
                   rows={14}
                   aria-label="Extracted OCR text"
-                  className={`w-full flex-1 min-h-[340px] rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/60 p-5 text-[15px] leading-relaxed text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/40 resize-none ${alignClass}`}
+                  className={`w-full flex-1 min-h-[340px] rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/60 p-5 text-[15px] leading-relaxed text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600/40 resize-none ${alignClass}`}
                 />
               </div>
 
@@ -1719,7 +1719,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                   >
                     {copied ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-teal-600" />
+                        <Check className="w-3.5 h-3.5 text-indigo-600" />
                         Copied
                       </>
                     ) : (
@@ -1742,7 +1742,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                     onClick={() => setIsEditable((v) => !v)}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                       isEditable
-                        ? 'text-teal-700 dark:text-teal-400 bg-teal-50/70 dark:bg-teal-950/40'
+                        ? 'text-indigo-700 dark:text-indigo-400 bg-indigo-50/70 dark:bg-indigo-950/40'
                         : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -1775,7 +1775,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                     title="Tambahkan -: di setiap awal baris / Enter"
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium transition-colors whitespace-nowrap ${
                       settings.prefixNewlinesWithDashColon
-                        ? 'text-teal-700 dark:text-teal-400 bg-teal-50/70 dark:bg-teal-950/40'
+                        ? 'text-indigo-700 dark:text-indigo-400 bg-indigo-50/70 dark:bg-indigo-950/40'
                         : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -1799,7 +1799,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                     title="Gabungkan 1 bubble manga/manhwa menjadi 1 kalimat / 1 kali Enter"
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                       settings.singleLinePerBubble
-                        ? 'text-teal-700 dark:text-teal-400 bg-teal-50/70 dark:bg-teal-950/40'
+                        ? 'text-indigo-700 dark:text-indigo-400 bg-indigo-50/70 dark:bg-indigo-950/40'
                         : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -1812,8 +1812,8 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                     title="Hapus teks asli pada gambar mengikuti warna di sekitarnya dan masukkan teks ini ke dalamnya"
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors disabled:opacity-40 whitespace-nowrap ${
                       previewMode === 'typeset'
-                        ? 'bg-teal-700 text-white'
-                        : 'bg-teal-50 text-teal-800 dark:bg-teal-950/50 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900/50'
+                        ? 'bg-indigo-700 text-white'
+                        : 'bg-indigo-50 text-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50'
                     }`}
                   >
                     <Wand2 className="w-3.5 h-3.5" />
@@ -1825,7 +1825,7 @@ export const ImageWorkspaceView: React.FC<ImageWorkspaceViewProps> = ({
                     onClick={() => setShowTranslate((v) => !v)}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors disabled:opacity-40 whitespace-nowrap ${
                       showTranslate
-                        ? 'bg-teal-50 text-teal-800 dark:bg-teal-950/50 dark:text-teal-300'
+                        ? 'bg-indigo-50 text-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300'
                         : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >

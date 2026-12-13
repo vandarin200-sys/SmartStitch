@@ -80,7 +80,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by filename or extracted text..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-600/40"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-600/40"
           />
         </div>
 
@@ -129,7 +129,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                   }}
                   className={`p-4 flex items-center gap-3.5 cursor-pointer transition-colors ${
                     isSelected
-                      ? 'bg-teal-50/60 dark:bg-teal-950/30'
+                      ? 'bg-indigo-50/60 dark:bg-indigo-950/30'
                       : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
                   }`}
                 >
@@ -202,7 +202,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                           aria-label={`Align ${al}`}
                           className={`p-1.5 rounded-md transition-colors ${
                             activeAlign === al
-                              ? 'bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-400 shadow-xs'
+                              ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-400 shadow-xs'
                               : 'text-slate-500 dark:text-slate-400'
                           }`}
                         >
@@ -215,7 +215,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenInWorkspace(selected)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 text-white hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-700 whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-700 text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 whitespace-nowrap"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     Open in Workspace
@@ -227,7 +227,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                   >
                     {copiedId === selected.id ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-teal-600" />
+                        <Check className="w-3.5 h-3.5 text-indigo-600" />
                         Copied
                       </>
                     ) : (

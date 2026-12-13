@@ -2,16 +2,18 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
+  /* Tipografi mengikuti SmartStitch (Inter, ui-monospace) agar tab OCR
+     menyatu dengan desain halaman induknya. */
   :root {
-    font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+    font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
 
   h1, h2, h3, h4, .font-display {
-    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
 
   code, pre, textarea.font-mono, .font-mono {
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   }
 }
 

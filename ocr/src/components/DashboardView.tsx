@@ -97,7 +97,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         }}
         className={`rounded-2xl border border-dashed p-8 sm:p-12 bg-white dark:bg-slate-900 transition-colors ${
           isDragging
-            ? 'border-teal-600 bg-teal-50/40 dark:bg-teal-950/30'
+            ? 'border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/30'
             : 'border-slate-300 dark:border-slate-700'
         }`}
       >
@@ -114,7 +114,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         />
 
         <div className="max-w-2xl">
-          <p className="text-xs font-medium text-teal-700 dark:text-teal-400">
+          <p className="text-xs font-medium text-indigo-700 dark:text-indigo-400">
             Serverless OCR Engine · Local Fallback · Offline Ready
           </p>
           <h2 className="mt-2.5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 text-balance">
@@ -128,7 +128,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-teal-700 text-white hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-700 transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-indigo-700 text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 transition-colors whitespace-nowrap"
             >
               <FolderOpen className="w-4 h-4" />
               Browse Images
@@ -233,7 +233,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('history')}
-              className="text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline inline-flex items-center gap-1"
+              className="text-xs font-medium text-indigo-700 dark:text-indigo-400 hover:underline inline-flex items-center gap-1"
             >
               View All
               <ArrowRight className="w-3.5 h-3.5" />

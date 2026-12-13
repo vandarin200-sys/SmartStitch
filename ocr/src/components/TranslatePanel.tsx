@@ -159,7 +159,7 @@ export const TranslatePanel: React.FC<TranslatePanelProps> = ({
       {/* Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Languages className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+          <Languages className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
           <h3 className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100">
             Translate OCR Result (LibreTranslate)
           </h3>
@@ -297,7 +297,7 @@ export const TranslatePanel: React.FC<TranslatePanelProps> = ({
           type="button"
           disabled={!sourceText.trim() || isTranslating}
           onClick={() => void handleTranslate()}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 text-white hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-700 disabled:opacity-45 transition-colors whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-700 text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 disabled:opacity-45 transition-colors whitespace-nowrap"
         >
           <Languages className="w-3.5 h-3.5" />
           {isTranslating ? 'Translating...' : 'Translate'}
@@ -323,7 +323,7 @@ export const TranslatePanel: React.FC<TranslatePanelProps> = ({
             onChange={(e) => setTranslatedText(e.target.value)}
             rows={7}
             aria-label="Translated text output"
-            className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-sm font-mono leading-relaxed text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-600 resize-y"
+            className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-sm font-mono leading-relaxed text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-600 resize-y"
           />
 
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -335,7 +335,7 @@ export const TranslatePanel: React.FC<TranslatePanelProps> = ({
               >
                 {copied ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-teal-600" />
+                    <Check className="w-3.5 h-3.5 text-indigo-600" />
                     Copied
                   </>
                 ) : (
@@ -360,7 +360,7 @@ export const TranslatePanel: React.FC<TranslatePanelProps> = ({
                 <button
                   type="button"
                   onClick={() => onApplyToImage(translatedText)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-700 text-white hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-700"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-700 text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-700"
                 >
                   <ImageIcon className="w-3.5 h-3.5" />
                   Typeset onto Image

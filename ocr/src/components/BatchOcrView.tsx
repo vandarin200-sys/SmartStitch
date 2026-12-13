@@ -127,7 +127,7 @@ export const BatchOcrView: React.FC<BatchOcrViewProps> = ({
         }}
         className={`rounded-2xl border border-dashed p-6 bg-white dark:bg-slate-900 transition-colors ${
           isDragging
-            ? 'border-teal-600 bg-teal-50/40 dark:bg-teal-950/30'
+            ? 'border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/30'
             : 'border-slate-300 dark:border-slate-700'
         }`}
       >
@@ -146,7 +146,7 @@ export const BatchOcrView: React.FC<BatchOcrViewProps> = ({
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-950/50 flex items-center justify-center text-teal-700 dark:text-teal-400 shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 flex items-center justify-center text-indigo-700 dark:text-indigo-400 shrink-0">
               <Upload className="w-5 h-5" />
             </div>
             <div>
@@ -198,7 +198,7 @@ export const BatchOcrView: React.FC<BatchOcrViewProps> = ({
                 type="button"
                 disabled={items.length === 0}
                 onClick={handleStartBatch}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-teal-700 text-white hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-700 disabled:opacity-45 whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-700 text-white hover:bg-indigo-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 disabled:opacity-45 whitespace-nowrap"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
                 Start Batch OCR
@@ -244,7 +244,7 @@ export const BatchOcrView: React.FC<BatchOcrViewProps> = ({
             </div>
             <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
               <div
-                className="h-full bg-teal-600 transition-all duration-150"
+                className="h-full bg-indigo-600 transition-all duration-150"
                 style={{width: `${overallProgress}%`}}
               />
             </div>
@@ -274,7 +274,7 @@ export const BatchOcrView: React.FC<BatchOcrViewProps> = ({
                   onClick={() => setSelectedItemId(item.id)}
                   className={`p-4 flex items-center gap-3.5 cursor-pointer transition-colors ${
                     isSelected
-                      ? 'bg-teal-50/60 dark:bg-teal-950/30'
+                      ? 'bg-indigo-50/60 dark:bg-indigo-950/30'
                       : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
                   }`}
                 >
@@ -300,7 +300,7 @@ export const BatchOcrView: React.FC<BatchOcrViewProps> = ({
                             ? 'bg-red-600'
                             : item.status === 'done'
                               ? 'bg-emerald-600'
-                              : 'bg-teal-600'
+                              : 'bg-indigo-600'
                         }`}
                         style={{width: `${item.progress}%`}}
                       />
@@ -379,7 +379,7 @@ export const BatchOcrView: React.FC<BatchOcrViewProps> = ({
                             aria-label={`Align ${al}`}
                             className={`p-1.5 rounded-md transition-colors ${
                               active
-                                ? 'bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-400 shadow-xs'
+                                ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-400 shadow-xs'
                                 : 'text-slate-500 dark:text-slate-400'
                             }`}
                           >
@@ -408,7 +408,7 @@ export const BatchOcrView: React.FC<BatchOcrViewProps> = ({
                       title="Tambahkan -: di setiap awal baris / Enter"
                       className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium transition-colors whitespace-nowrap ${
                         settings.prefixNewlinesWithDashColon
-                          ? 'text-teal-700 dark:text-teal-400 bg-teal-50/70 dark:bg-teal-950/40'
+                          ? 'text-indigo-700 dark:text-indigo-400 bg-indigo-50/70 dark:bg-indigo-950/40'
                           : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                     >
@@ -433,7 +433,7 @@ export const BatchOcrView: React.FC<BatchOcrViewProps> = ({
                       title="Gabungkan 1 bubble manga/manhwa menjadi 1 kalimat / 1 kali Enter"
                       className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                         settings.singleLinePerBubble
-                          ? 'text-teal-700 dark:text-teal-400 bg-teal-50/70 dark:bg-teal-950/40'
+                          ? 'text-indigo-700 dark:text-indigo-400 bg-indigo-50/70 dark:bg-indigo-950/40'
                           : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                     >
@@ -448,7 +448,7 @@ export const BatchOcrView: React.FC<BatchOcrViewProps> = ({
                     >
                       {copiedId === selectedItem.id ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-teal-600" />
+                          <Check className="w-3.5 h-3.5 text-indigo-600" />
                           Copied
                         </>
                       ) : (
@@ -509,7 +509,7 @@ export const BatchOcrView: React.FC<BatchOcrViewProps> = ({
                         ? 'Click Start Batch OCR to extract text from this image...'
                         : 'No text recognized yet.'
                     }
-                    className={`w-full rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 p-4 text-[15px] leading-relaxed text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-600/40 ${
+                    className={`w-full rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 p-4 text-[15px] leading-relaxed text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-600/40 ${
                       selectedItem.textAlign === 'center'
                         ? 'text-center'
                         : selectedItem.textAlign === 'right'
