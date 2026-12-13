@@ -192,14 +192,31 @@ export function mergeTextBlocksToSingleLinePerBubble(
 ): string {
   const raw = stripLineStartPrefix(text).trim();
   if (!raw) return '';
+  // Pisahkan blok pada baris kosong, lalu — penting — pisahkan lagi di dalam
+  // blok berdasarkan akhir kalimat. Teks mentah Tesseract antar-gelembung
+  // biasanya hanya dipisahkan satu '\n' (bukan baris kosong), jadi tanpa
+  // langkah ini seluruh halaman menyatu menjadi SATU baris dan prefix "-:"
+  // hanya muncul sekali di awal. Dengan pemecahan per kalimat terminal,
+  // setiap bubble/kalimat mendapat barisnya sendiri (satu Enter).
   const blocks = raw
     .split(/\n\s*\n+/)
-    .map((block) =>
-      joinLinesAsSentence(
-        block.split('\n').map((l) => l.trim()).filter(Boolean),
-        language,
-      ),
-    )
+    .flatMap((block) => {
+      const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
+      const segments: string[] = [];
+      let current: string[] = [];
+      for (const line of lines) {
+        current.push(line);
+        const joined = joinLinesAsSentence(current, language);
+        if (hasTerminalSentenceStop(joined)) {
+          segments.push(joined);
+          current = [];
+        }
+      }
+      if (current.length) {
+        segments.push(joinLinesAsSentence(current, language));
+      }
+      return segments;
+    })
     .filter(Boolean);
 
   const mergedBlocks: string[] = [];
@@ -277,6 +294,8 @@ interface ExtractedLineBox {
   midX: number;
   width: number;
   height: number;
+  // Index paragraf asal dari Tesseract (batasan gelembung/blok yang nyata).
+  paraId?: number;
 }
 
 function sortBubbleGroupsInReadingOrder(
@@ -513,7 +532,7 @@ function mergeSliceRegions(allRegions: OcrBubbleRegion[]): OcrBubbleRegion[] {
   return deduped;
 }
 
-function analyzeCenteredLayoutAndFormat(
+export function analyzeCenteredLayoutAndFormat(
   blocks: Block[] | null | undefined,
   fallbackText: string,
   imageWidth: number,
@@ -528,8 +547,10 @@ function analyzeCenteredLayoutAndFormat(
 
   const extractBoxes = (): ExtractedLineBox[] => {
     const collected: ExtractedLineBox[] = [];
+    let paraCounter = 0;
     for (const block of blocks || []) {
       for (const para of block.paragraphs || []) {
+        const paraId = paraCounter++;
         for (const line of para.lines || []) {
           const raw = (line.text || '').replace(/\r?\n/g, ' ').trim();
           if (!raw || !line.bbox) continue;
@@ -556,6 +577,7 @@ function analyzeCenteredLayoutAndFormat(
             midX: (x0 + x1) / 2,
             width,
             height,
+            paraId,
           });
         }
       }
@@ -751,6 +773,17 @@ function analyzeCenteredLayoutAndFormat(
     for (let i = groups.length - 1; i >= 0; i--) {
       const grp = groups[i];
       const last = grp[grp.length - 1];
+      // Batas paragraf Tesseract adalah batas gelembung yang nyata: jangan
+      // gabungkan baris dari paragraf berbeda ke satu kelompok, walau jarak
+      // vertikalnya kecil. Tanpa ini dua gelembung berdekatan menyatu
+      // menjadi satu baris panjang (prefix "-:" hanya muncul sekali).
+      if (
+        line.paraId != null &&
+        last.paraId != null &&
+        line.paraId !== last.paraId
+      ) {
+        continue;
+      }
       const grpBox = getGroupBounds(grp);
       const localH = Math.max(medianH, line.height, last.height);
       const vGap = line.y0 - last.y1;

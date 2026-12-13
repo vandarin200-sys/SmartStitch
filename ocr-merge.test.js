@@ -290,6 +290,15 @@ test('OCR serverless strip manhwa tinggi: tiling + dedupe (gated OCR_SERVER_TEST
   assert.ok(result.blocks.every((b) => b.paragraphs[0].lines[0].bbox));
 });
 
+test('prefix "-:" masuk per baris: fallback dipecah per kalimat dan grup blok tidak lintas paragraf', () => {
+  const engine = fs.readFileSync(path.join(ROOT, 'ocr/src/services/ocrEngine.ts'), 'utf8');
+  // Fallback teks polos: segmen dipotong pada akhir kalimat, bukan hanya baris kosong.
+  assert.match(engine, /hasTerminalSentenceStop\(joined\)/);
+  // Analisis blok: baris dari paragraf berbeda (gelembung berbeda) tidak digabung.
+  assert.match(engine, /line\.paraId !== last\.paraId/);
+  assert.match(engine, /paraId,/);
+});
+
 test('paritas /ocr: hasil mentah server identik dengan parameter lokal (gated OCR_SERVER_TEST=1)', { skip: !process.env.OCR_SERVER_TEST }, async () => {
   const sharp = require('sharp');
   const { createWorker, OEM } = require('tesseract.js');
